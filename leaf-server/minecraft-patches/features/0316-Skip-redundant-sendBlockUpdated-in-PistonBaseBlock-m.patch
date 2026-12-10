@@ -5,7 +5,7 @@ Subject: [PATCH] Skip redundant sendBlockUpdated in PistonBaseBlock#moveBlocks
 
 
 diff --git a/net/minecraft/world/level/block/piston/PistonBaseBlock.java b/net/minecraft/world/level/block/piston/PistonBaseBlock.java
-index 954dc301346863fc1d421f6f96660a6de55f17e7..61334b55150e764f5ef385b3c5cdb9508ee995c8 100644
+index 954dc301346863fc1d421f6f96660a6de55f17e7..49241178148b6fefce2c0b4ffeaddba97c95cad3 100644
 --- a/net/minecraft/world/level/block/piston/PistonBaseBlock.java
 +++ b/net/minecraft/world/level/block/piston/PistonBaseBlock.java
 @@ -390,7 +390,12 @@ public class PistonBaseBlock extends DirectionalBlock {
@@ -14,7 +14,7 @@ index 954dc301346863fc1d421f6f96660a6de55f17e7..61334b55150e764f5ef385b3c5cdb950
              if (!allowDesync) {
 -                level.setBlock(oldPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON | Block.UPDATE_SKIP_ON_PLACE); // set air to prevent later physics updates from seeing this block
 +                // Leaf start - Skip redundant sendBlockUpdated in PistonBaseBlock#moveBlocks
-+                level.setBlock(oldPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_NONE | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON | Block.UPDATE_SKIP_ON_PLACE); // set air to prevent later physics updates from seeing this block
++                level.setBlock(oldPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON | Block.UPDATE_SKIP_ON_PLACE); // set air to prevent later physics updates from seeing this block
 +                if (level instanceof ServerLevel serverLevel) {
 +                    serverLevel.getChunkSource().blockChanged(oldPos);
 +                }
