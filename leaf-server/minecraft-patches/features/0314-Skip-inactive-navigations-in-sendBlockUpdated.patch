@@ -138,10 +138,10 @@ index e1ed0378256e421b729cdfcb7ece9bfc76fd0c4f..4981cfa8948e28eaf266811b3484bf18
  
      @Override
 diff --git a/net/minecraft/world/entity/ai/navigation/PathNavigation.java b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
-index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87de2f84d2 100644
+index 007e7f088e28793190538595b4983926963ad1ae..974893c5546d24335736f21eec82526cd43e8dab 100644
 --- a/net/minecraft/world/entity/ai/navigation/PathNavigation.java
 +++ b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
-@@ -56,6 +56,34 @@ public abstract class PathNavigation {
+@@ -56,6 +56,37 @@ public abstract class PathNavigation {
      public final PathFinder pathFinder;
      private boolean isStuck;
      private float requiredPathLength = 16.0F;
@@ -154,7 +154,10 @@ index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87
 +    }
 +
 +    public final boolean leaf$isActive() {
-+        return this.path != null && this.path.isProcessed() && !this.path.isDone();
++        // Paths still being processed async count as active, so they are already listed when processing
++        // finishes, even if the mob doesn't tick its navigation before the next block update.
++        // shouldRecomputePath skips them until they are processed.
++        return this.path != null && (!this.path.isProcessed() || !this.path.isDone());
 +    }
 +
 +    public final void leaf$setTracked(final boolean tracked) {
@@ -176,7 +179,7 @@ index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87
  
      public PathNavigation(final Mob mob, final Level level) {
          this.mob = mob;
-@@ -107,6 +135,7 @@ public abstract class PathNavigation {
+@@ -107,6 +138,7 @@ public abstract class PathNavigation {
              this.leaf$setPath(null);
              this.leaf$setPath(this.createPath(this.targetPos, this.reachRange));
              // Kaiiju end - petal - async path processing
@@ -184,7 +187,7 @@ index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87
              this.timeLastRecompute = this.level.getGameTime();
              this.hasDelayedRecomputation = false;
          }
-@@ -258,6 +287,8 @@ public abstract class PathNavigation {
+@@ -258,6 +290,8 @@ public abstract class PathNavigation {
      }
  
      public boolean moveTo(final @Nullable Path newPath, final double speedModifier) {
@@ -193,7 +196,7 @@ index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87
          if (newPath == null) {
              this.leaf$setPath(null); // Kaiiju - petal - async path processing
              return false;
-@@ -285,6 +316,10 @@ public abstract class PathNavigation {
+@@ -285,6 +319,10 @@ public abstract class PathNavigation {
          this.lastStuckCheck = this.tick;
          this.lastStuckCheckPos = mobPos;
          return true;
@@ -204,7 +207,7 @@ index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87
      }
  
      // Kaiiju start - petal - async path processing
-@@ -325,6 +360,7 @@ public abstract class PathNavigation {
+@@ -325,6 +363,7 @@ public abstract class PathNavigation {
              this.recomputePath();
          }
          if (!this.leaf$preparePath()) return; // Kaiiju - petal - async path processing - skip pathfinding if we're still processing
@@ -212,7 +215,7 @@ index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87
  
          if (!this.isDone()) {
              if (this.canUpdatePath()) {
-@@ -342,6 +378,7 @@ public abstract class PathNavigation {
+@@ -342,6 +381,7 @@ public abstract class PathNavigation {
                  this.mob.getMoveControl().setWantedPosition(target.x, this.getGroundY(target), target.z, this.speedModifier);
              }
          }
@@ -220,7 +223,7 @@ index 007e7f088e28793190538595b4983926963ad1ae..e1ed2d08f8be20eed42c6f161ef9aa87
      }
  
      protected double getGroundY(final Vec3 target) {
-@@ -455,6 +492,7 @@ public abstract class PathNavigation {
+@@ -455,6 +495,7 @@ public abstract class PathNavigation {
  
      public void stop() {
          this.leaf$setPath(null); // Kaiiju - petal - async path processing
