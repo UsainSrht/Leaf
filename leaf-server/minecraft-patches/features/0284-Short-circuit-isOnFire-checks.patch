@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
+Date: Tue, 9 Nov 2077 00:00:00 +0800
+Subject: [PATCH] Short-circuit isOnFire checks
+
+Reorder checks to short-circuit earlier and skip client-side checks.
+
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index 5a0a4233090c6993728685a4ef834f67611a9d0f..99e944fd3deb2943d01796db81c29c854d78141d 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -3970,8 +3970,10 @@ public abstract class Entity
+     }
+ 
+     public boolean isOnFire() {
+-        boolean isClientSide = this.level() != null && this.level().isClientSide();
+-        return !this.fireImmune() && (this.remainingFireTicks > 0 || isClientSide && this.getSharedFlag(FLAG_ONFIRE));
++        // Leaf start - Short-circuit isOnFire checks
++        //boolean isClientSide = this.level() != null && this.level().isClientSide();
++        return (this.remainingFireTicks > 0 /*|| isClientSide && this.getSharedFlag(FLAG_ONFIRE)*/) && !this.fireImmune();
++        // Leaf end - Short-circuit isOnFire checks
+     }
+ 
+     public boolean isPassenger() {

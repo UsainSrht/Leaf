@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hayanesuru <hayanesuru@outlook.jp>
+Date: Sat, 30 Aug 2025 20:31:35 +0900
+Subject: [PATCH] Only update frozen ticks if changed
+
+
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 41a47f4d44b29b55803a71b2c7f0ce694ca84bc3..a22bceb93c488061dc082bd8589bb1fb6f0e90da 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -3925,7 +3925,15 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+         if (this.level() instanceof ServerLevel serverLevel) {
+             profiler.push("freezing");
+             if (!this.canFreeze() || !this.isInPowderSnow && !this.hasEffect(MobEffects.FREEZING)) {
+-                if (!this.freezeLocked) this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2)); // Paper - Freeze Tick Lock API
++                // Leaf start - Only update frozen ticks if changed
++                if (!this.freezeLocked) { // Paper - Freeze Tick Lock API
++                int ticksFrozen = this.getTicksFrozen();
++                int newTicksFrozen = Math.max(0, ticksFrozen - 2);
++                if (ticksFrozen != newTicksFrozen) {
++                    this.setTicksFrozen(newTicksFrozen);
++                }
++                }
++                // Leaf end - Only update frozen ticks if changed
+             }
+ 
+             this.updateFrozenEffectMovementSpeedPenalty();

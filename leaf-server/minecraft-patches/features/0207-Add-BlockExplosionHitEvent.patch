@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pascalpex <pascalpex@gmail.com>
+Date: Wed, 4 Jun 2025 17:03:32 +0200
+Subject: [PATCH] Add BlockExplosionHitEvent
+
+
+diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
+index 3a0fe9062281db0447eb4dfc95c7abe1c0ea9b95..35fc71d82796f856af4490a87ba82c0c9bd89468 100644
+--- a/net/minecraft/world/level/ServerExplosion.java
++++ b/net/minecraft/world/level/ServerExplosion.java
+@@ -608,7 +608,11 @@ public class ServerExplosion implements Explosion {
+             }
+             // CraftBukkit end
+ 
+-            this.level.getBlockState(pos).onExplosionHit(this.level, pos, this, (stackx, position) -> addOrAppendStack(stacks, stackx, position));
++            // Leaf start - Add BlockExplosionHitEvent
++            if (org.dreeam.leaf.event.BlockExplosionHitEvent.getHandlerList().getRegisteredListeners().length == 0 || new org.dreeam.leaf.event.BlockExplosionHitEvent(org.bukkit.craftbukkit.util.CraftLocation.toBukkit(pos, this.level.getWorld()).getBlock(), this.source == null ? null : this.source.getBukkitEntity(), org.bukkit.craftbukkit.CraftExplosionResult.toExplosionResult(this.blockInteraction)).callEvent()) {
++                this.level.getBlockState(pos).onExplosionHit(this.level, pos, this, (stackx, position) -> addOrAppendStack(stacks, stackx, position));
++            }
++            // Leaf end - Add BlockExplosionHitEvent
+         }
+ 
+         for (ServerExplosion.StackCollector stack : stacks) {

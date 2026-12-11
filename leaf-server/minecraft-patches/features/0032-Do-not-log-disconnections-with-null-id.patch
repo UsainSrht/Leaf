@@ -17,15 +17,15 @@ Licensed under: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 This can help to hide annoying scanning bots from showing up in console.
 
 diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
-index 3bd65187084aa1ba38dec6fc4e270aeca5db2fd1..585cb5aafa4992e00f996c97f966d016ffaad3b7 100644
+index 3135c671f9b12d1ae61f0fb1e7264a175043eed7..8b3de36fc7c6e95c0c6fcb416098792c5e344bf3 100644
 --- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
-@@ -134,6 +134,14 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+@@ -147,6 +147,14 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
      // Paper end
      public void disconnect(final Component component) {
          try {
 +            // Gale start - Pufferfish - do not log disconnections with null id
-+            if (!org.galemc.gale.configuration.GaleGlobalConfiguration.get().logToConsole.nullIdDisconnections && this.authenticatedProfile != null && this.authenticatedProfile.id() == null) {
++            if (!org.galemc.gale.configuration.GaleGlobalConfiguration.get().logToConsole.nullIdDisconnections && this.resolvedUserProfile != null && this.resolvedUserProfile.id() == null) {
 +                String reasonString = component.getString();
 +                if ("Disconnected".equals(reasonString) || Component.translatable("multiplayer.disconnect.generic").getString().equals(reasonString)) {
 +                    return;

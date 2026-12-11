@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Lumine1909 <133463833+Lumine1909@users.noreply.github.com>
+Date: Thu, 21 May 2026 14:05:19 +0800
+Subject: [PATCH] Pre authenticate event
+
+
+diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+index e33dfbbb3384fa87a5760aec358c8381b8bde06f..1950356e68fbf3e90a28c212832d9b92ef2fbba7 100644
+--- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+@@ -205,7 +205,10 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+         if (singleplayerProfile != null && this.requestedUsername.equalsIgnoreCase(singleplayerProfile.name())) {
+             this.startOfflineClientVerification(singleplayerProfile);
+         } else {
+-            if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
++            // Leaf start - pre authenticate event
++            boolean shouldAuthenticate = new org.dreeam.leaf.event.AsyncPreAuthenticateEvent(requestedUsername, requestedUuid, connection.getRemoteAddress(), !server.usesAuthentication()).callEvent();
++            if (shouldAuthenticate && !this.connection.isMemoryConnection()) {
++                // Leaf end - pre authenticate event
+                 int protocolVersion = SharedConstants.getCurrentVersion().protocolVersion();
+                 String serverName = "server";
+                 SessionKeyExchange.ServerSideFactory infoFactory = this.server.connectionPeerFactory();

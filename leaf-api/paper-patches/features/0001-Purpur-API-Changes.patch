@@ -19,13 +19,13 @@ Changes below are excluded because separate Gale/Leaf feature patches own them:
 * org/bukkit/plugin/java/LibraryLoader.java - API 0005 library logging
 
 diff --git a/src/generated/java/com/destroystokyo/paper/entity/ai/VanillaGoal.java b/src/generated/java/com/destroystokyo/paper/entity/ai/VanillaGoal.java
-index 330eaca630177f6546baebebd9aa5edbd997c203..39fffb5cab9970c49ca1f312dbd18d10c2221aa2 100644
+index 0e3c2a65e49a19f87f3b571d1f25cdcf45668749..a6f8eebc493231f9d0312619a4cd88d5b865ebae 100644
 --- a/src/generated/java/com/destroystokyo/paper/entity/ai/VanillaGoal.java
 +++ b/src/generated/java/com/destroystokyo/paper/entity/ai/VanillaGoal.java
-@@ -457,6 +457,26 @@ public interface VanillaGoal<T extends Mob> extends Goal<T> {
- 
+@@ -460,6 +460,25 @@ public interface VanillaGoal<T extends Mob> extends Goal<T> {
      GoalKey<Zombie> ZOMBIE_ATTACK_TURTLE_EGG = create("zombie_attack_turtle_egg", Zombie.class);
  
+     GoalKey<Zombie> ZOMBIE_RANGED_ZOMBIE_MELEE_ATTACK = create("zombie_ranged_zombie_melee_attack", Zombie.class);
 +    // Purpur start - Ridables
 +    GoalKey<Mob> MOB_HAS_RIDER = GoalKey.of(Mob.class, NamespacedKey.minecraft("has_rider"));
 +    GoalKey<AbstractHorse> HORSE_HAS_RIDER = GoalKey.of(AbstractHorse.class, NamespacedKey.minecraft("horse_has_rider"));
@@ -45,10 +45,9 @@ index 330eaca630177f6546baebebd9aa5edbd997c203..39fffb5cab9970c49ca1f312dbd18d10
 +    // Purpur start - Iron golem poppy calms anger
 +    GoalKey<IronGolem> RECEIVE_FLOWER = GoalKey.of(IronGolem.class, NamespacedKey.minecraft("receive_flower"));
 +    // Purpur end - Iron golem poppy calms anger
-+
+ 
      private static <T extends Mob> GoalKey<T> create(final String key, final Class<T> type) {
          return GoalKey.of(type, NamespacedKey.minecraft(key));
-     }
 diff --git a/src/main/java/io/papermc/paper/ServerBuildInfo.java b/src/main/java/io/papermc/paper/ServerBuildInfo.java
 index 614b3d9f11b544379ec8facb8860d951d5a0ba3a..d3b58c479f51b3cf3be04e1f5f08148b97ae8290 100644
 --- a/src/main/java/io/papermc/paper/ServerBuildInfo.java
@@ -67,10 +66,10 @@ index 614b3d9f11b544379ec8facb8860d951d5a0ba3a..d3b58c479f51b3cf3be04e1f5f08148b
       * Gets the {@code ServerBuildInfo}.
       *
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index 70341319ef4727fffd598d2792cb8aa73c3aafea..e6116a32c732eafa653fef661869f938feb0ad0a 100644
+index 67f2a707849f5b270141ca0f5b0fdf759c841609..fee1fe9d8605be974700ee20f81123bad14340d6 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -3091,4 +3091,126 @@ public final class Bukkit {
+@@ -3097,4 +3097,126 @@ public final class Bukkit {
      public static void restart() {
          server.restart();
      }
@@ -280,10 +279,10 @@ index 918a045165cdcde264bc24082b7afebb407271de..f283bcabff7fe6eede6cf4344537e430
 +    // Purpur end - ChatColor conveniences
  }
 diff --git a/src/main/java/org/bukkit/Material.java b/src/main/java/org/bukkit/Material.java
-index 08aa172138b386042e5d72d9f541265296e4bfc8..53da2ebe16f5d6a0312dd034acf32ba15324eb79 100644
+index ab21533fbf4ec43155b7b621140661fc501ede1a..204ce3abd9504423638f64439d3a6999591ebcd2 100644
 --- a/src/main/java/org/bukkit/Material.java
 +++ b/src/main/java/org/bukkit/Material.java
-@@ -3863,4 +3863,40 @@ public enum Material implements Keyed, Translatable, net.kyori.adventure.transla
+@@ -3893,4 +3893,40 @@ public enum Material implements Keyed, Translatable, net.kyori.adventure.transla
          return this.asItemType().getDefaultDataTypes();
      }
      // Paper end - data component API
@@ -434,12 +433,12 @@ index 13ec9ea1ee08dc97cd2b9d740ad8394cd2ca90fe..31ce15fa8cc6b4c79f6be4cbb4be5d9e
 +    // Purpur end - OfflinePlayer API
  }
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index d30cccedeb467567d95849ca945689e4b9cbba4f..29edd88cb1c4055f90fd05c438263d2a6b619cbe 100644
+index 832dd1f220458b04314558fb08c8dad51a206ef2..72a7e1eb2aaf2ecde1958b9f70a6da42e5073a30 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2510,6 +2510,18 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
-         }
-         // Paper end
+@@ -2462,6 +2462,18 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+     // Spigot start
+     public class Spigot {
  
 +        // Purpur start
 +        @NotNull
@@ -456,10 +455,10 @@ index d30cccedeb467567d95849ca945689e4b9cbba4f..29edd88cb1c4055f90fd05c438263d2a
          /**
           * Sends the component to the player
           *
-@@ -2850,4 +2862,108 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2809,4 +2821,108 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+      * @return The contact information, or {@code null} if not set
       */
-     void allowPausing(@NotNull org.bukkit.plugin.Plugin plugin, boolean value);
-     // Paper end - API to check if the server is sleeping
+     @Nullable String getContact();
 +
 +    // Purpur start - Bring back server name
 +    /**
@@ -566,7 +565,7 @@ index d30cccedeb467567d95849ca945689e4b9cbba4f..29edd88cb1c4055f90fd05c438263d2a
 +    // Purpur end - Debug Marker API
  }
 diff --git a/src/main/java/org/bukkit/World.java b/src/main/java/org/bukkit/World.java
-index 618a28e87277e3f5013ec656c06dddb4bb7fd110..74c9e764f0fea59087ecbfd1c082ce76a8c2a15a 100644
+index b425d2f770b0a8c8ef7797f504770aeb9f2afed6..af9ab4c971dcc215a64cd384c9fb508b9f9d5f4a 100644
 --- a/src/main/java/org/bukkit/World.java
 +++ b/src/main/java/org/bukkit/World.java
 @@ -4708,6 +4708,100 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
@@ -1189,10 +1188,10 @@ index 7fbfdb07585c7b28acea1f0c1f58ada0cc744441..21fcca092e2e31baa5ece0de9e44e3fa
 +    // Purpur end
  }
 diff --git a/src/main/java/org/bukkit/entity/Villager.java b/src/main/java/org/bukkit/entity/Villager.java
-index a2024b5dda030a7724c13b2446224903ae837339..c54ea3bbb57de8e7658df41eb44bb42e98757d98 100644
+index e3b0ac1ae94c4931dd556fb17249b6ab39004c99..90013f580d38e3be4484805d9ffa153fe8d48664 100644
 --- a/src/main/java/org/bukkit/entity/Villager.java
 +++ b/src/main/java/org/bukkit/entity/Villager.java
-@@ -405,4 +405,13 @@ public interface Villager extends AbstractVillager {
+@@ -406,4 +406,13 @@ public interface Villager extends AbstractVillager {
       * Demand is still updated even if all events are canceled.
       */
      public void restock();
@@ -1232,10 +1231,10 @@ index 11ae1b3ad8c215f9245945d223c52f4a62ac47d9..7f23eb5a60ff08fb31e8ba3731a43bd7
 +    // Purpur end
  }
 diff --git a/src/main/java/org/bukkit/entity/Wolf.java b/src/main/java/org/bukkit/entity/Wolf.java
-index 95ee6d2be7eb0bd5403a5fe97b9f0c74829b0a74..ec56cdaf9bc645da167d2155a873c9a21bbe8e0a 100644
+index 1213a59be3c9c3d9e24a02674fb5c354153a3b66..6ba76a9c934cd35ddfb495739987b36e500a7179 100644
 --- a/src/main/java/org/bukkit/entity/Wolf.java
 +++ b/src/main/java/org/bukkit/entity/Wolf.java
-@@ -105,6 +105,22 @@ public interface Wolf extends Tameable, Sittable, io.papermc.paper.entity.Collar
+@@ -108,6 +108,22 @@ public interface Wolf extends Tameable, Sittable, io.papermc.paper.entity.Collar
       */
      void setSoundVariant(@NotNull SoundVariant soundVariant);
  
@@ -1851,13 +1850,13 @@ index a8a817fa6186f99107ccfd4d7a83f891fa7e1e17..c658ffd1c3cab93b20b02ff61fd25876
 +    // Purpur end - ItemStack convenience methods
  }
 diff --git a/src/main/java/org/bukkit/inventory/view/AnvilView.java b/src/main/java/org/bukkit/inventory/view/AnvilView.java
-index 3c1aa1e036bee08304c1cdca59f6a5bc0ba306c0..b273e168c976fb6e185da3ba83d9d69e0b2e7920 100644
+index 733f4ff628763d7075f6878c459bde9c63a55a38..d173da97e1ff4cdbdc4e0ba0cf25005f9b807149 100644
 --- a/src/main/java/org/bukkit/inventory/view/AnvilView.java
 +++ b/src/main/java/org/bukkit/inventory/view/AnvilView.java
-@@ -89,4 +89,34 @@ public interface AnvilView extends InventoryView {
+@@ -84,4 +84,34 @@ public interface AnvilView extends InventoryView {
+      * @see AnvilView#bypassesEnchantmentLevelRestriction()
       */
      void bypassEnchantmentLevelRestriction(boolean bypassEnchantmentLevelRestriction);
-     // Paper end - bypass anvil level restrictions
 +
 +    // Purpur start - Anvil API
 +    /**

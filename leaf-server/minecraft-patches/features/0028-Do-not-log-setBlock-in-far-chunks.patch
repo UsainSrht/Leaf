@@ -37,15 +37,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/net/minecraft/server/level/WorldGenRegion.java b/net/minecraft/server/level/WorldGenRegion.java
-index 6f3b53b40df0263656dc195c82265de8374155d2..cc838464dbe2d2f060494ec913e589058bee24f3 100644
+index 3f1184201297688f56cf6435425688520ad6b2a7..a4d187fa0614e9b4ed6e39f654fb3baf7c5e326a 100644
 --- a/net/minecraft/server/level/WorldGenRegion.java
 +++ b/net/minecraft/server/level/WorldGenRegion.java
-@@ -378,7 +378,7 @@ public class WorldGenRegion implements WorldGenLevel {
+@@ -367,7 +367,7 @@ public class WorldGenRegion implements WorldGenLevel {
              int chunkX = SectionPos.blockToSectionCoord(pos.getX());
              int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
              // Paper start - Buffer OOB setBlock calls
 -            if (!hasSetFarWarned) {
 +            if (org.galemc.gale.configuration.GaleGlobalConfiguration.get().logToConsole.setBlockInFarChunk && !hasSetFarWarned) { // Gale - Purpur - do not log setBlock in far chunks
-             Util.logAndPauseIfInIde(
+             DevUtil.logAndPauseIfInIde(
                  "Detected setBlock in a far chunk ["
                      + chunkX

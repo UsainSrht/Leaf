@@ -34,7 +34,7 @@ index b9f788693b0c4be48e8a923a3dec50555d135e7e..ee857c23afb54763db452981e7ed1f0e
          IO_POOL.adjustThreadCount(ioThreads);
  
 diff --git a/src/main/java/com/destroystokyo/paper/Metrics.java b/src/main/java/com/destroystokyo/paper/Metrics.java
-index 9f4d73fd321f6f0cd19fdd1b63068d2ea6c0816b..8cafbe5c2975cbd01bb1f39a92864af91c8b79bd 100644
+index 9f4d73fd321f6f0cd19fdd1b63068d2ea6c0816b..322464837bc0de566467a41e3771e3fe67dd3fc6 100644
 --- a/src/main/java/com/destroystokyo/paper/Metrics.java
 +++ b/src/main/java/com/destroystokyo/paper/Metrics.java
 @@ -593,7 +593,7 @@ public class Metrics {
@@ -104,7 +104,7 @@ index 9f4d73fd321f6f0cd19fdd1b63068d2ea6c0816b..8cafbe5c2975cbd01bb1f39a92864af9
 +                    if (proxiesConfig.velocity.enabled) {
 +                        type = "Velocity";
 +                        onlineMode = proxiesConfig.velocity.onlineMode;
-+                    } else if (org.spigotmc.SpigotConfig.bungee) {
++                    } else if (proxiesConfig.bungeeCord.enabled) {
 +                        type = "BungeeCord";
 +                        onlineMode = proxiesConfig.bungeeCord.onlineMode;
 +                    } else {
@@ -238,7 +238,7 @@ index 9f4d73fd321f6f0cd19fdd1b63068d2ea6c0816b..8cafbe5c2975cbd01bb1f39a92864af9
 +                // Gale start - metrics - physical cores
 +                metrics.addCustomChart(new Metrics.SimplePie("physical_core_count", () -> {
 +                    try {
-+                        int physicalProcessorCount = new oshi.SystemInfo().getHardware().getProcessor().getPhysicalProcessorCount();
++                        int physicalProcessorCount = oshi.spi.SystemInfoFactory.create().getHardware().getProcessor().getPhysicalProcessorCount();
 +                        if (physicalProcessorCount > 0) {
 +                            return String.valueOf(physicalProcessorCount);
 +                        }
@@ -250,7 +250,7 @@ index 9f4d73fd321f6f0cd19fdd1b63068d2ea6c0816b..8cafbe5c2975cbd01bb1f39a92864af9
 +                // Gale start - metrics - processor frequency
 +                metrics.addCustomChart(new Metrics.DrilldownPie("processor_frequency", () -> {
 +                    try {
-+                        long processorFrequency = new oshi.SystemInfo().getHardware().getProcessor().getProcessorIdentifier().getVendorFreq();
++                        long processorFrequency = oshi.spi.SystemInfoFactory.create().getHardware().getProcessor().getProcessorIdentifier().getVendorFreq();
 +                        if (processorFrequency > 0) {
 +
 +                            Map<String, Map<String, Integer>> map = new HashMap<>(2);
@@ -291,7 +291,7 @@ index 9f4d73fd321f6f0cd19fdd1b63068d2ea6c0816b..8cafbe5c2975cbd01bb1f39a92864af9
 +                // Gale start - metrics - physical memory
 +                metrics.addCustomChart(new Metrics.DrilldownPie("physical_memory_total", () -> {
 +                    try {
-+                        long physicalMemory = new oshi.SystemInfo().getHardware().getMemory().getTotal();
++                        long physicalMemory = oshi.spi.SystemInfoFactory.create().getHardware().getMemory().getTotal();
 +                        if (physicalMemory > 0) {
 +
 +                            Map<String, Map<String, Integer>> map = new HashMap<>(2);

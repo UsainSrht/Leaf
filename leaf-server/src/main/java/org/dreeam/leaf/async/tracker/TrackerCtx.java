@@ -29,10 +29,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.MapItem;
-import net.minecraft.world.level.saveddata.maps.MapId;
-import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 import org.dreeam.leaf.util.LeafConstants;
 import org.dreeam.leaf.util.map.AttributeInstanceArrayMap;
@@ -48,7 +44,7 @@ public final class TrackerCtx {
     private static final Object2ObjectFunction<ServerPlayerConnection, ObjectArrayList<Packet<?>>> INIT_PACKET_LIST = x -> ObjectArrayList.wrap(new Packet[16], 0);
     private final Object2ObjectOpenHashMap<ServerPlayerConnection, ObjectArrayList<Packet<?>>> packets = new Object2ObjectOpenHashMap<>();
     private final ServerLevel world;
-    private final ObjectArrayList<ItemFrame> itemFrames = new ObjectArrayList<>();
+    private final ObjectArrayList<ItemFrameUpdate> itemFrames = new ObjectArrayList<>();
     private final ObjectArrayList<StopSeen> stopSeen = new ObjectArrayList<>();
     private final ObjectArrayList<StartSeen> startSeen = new ObjectArrayList<>();
     private final ObjectArrayList<Inactive> resync = new ObjectArrayList<>();
@@ -64,6 +60,9 @@ public final class TrackerCtx {
     }
 
     private record Inactive(ChunkMap.TrackedEntity tracker, TrackerInput input) {
+    }
+
+    private record ItemFrameUpdate(ItemFrame itemFrame, boolean tickMap) {
     }
 
     public TrackerCtx(ServerLevel world) {
@@ -96,8 +95,8 @@ public final class TrackerCtx {
         updateData.add(entity);
     }
 
-    public void updateItemFrame(ItemFrame itemFrame) {
-        itemFrames.add(itemFrame);
+    public void updateItemFrame(ItemFrame itemFrame, boolean tickMap) {
+        itemFrames.add(new ItemFrameUpdate(itemFrame, tickMap));
     }
 
     public void pluginEntity(ChunkMap.TrackedEntity entity) {
@@ -180,8 +179,8 @@ public final class TrackerCtx {
         }
 
         if (!itemFrames.isEmpty()) {
-            for (ItemFrame itemFrame : itemFrames) {
-                handleItemFrame(itemFrame);
+            for (ItemFrameUpdate update : itemFrames) {
+                handleItemFrame(update.itemFrame, update.tickMap);
             }
         }
 
@@ -211,25 +210,12 @@ public final class TrackerCtx {
         }
     }
 
-    private void handleItemFrame(ItemFrame itemFrame) {
-        MapId mapId = itemFrame.cachedMapId; // Paper - Perf: Cache map ids on item frames
-        MapItemSavedData savedData = MapItem.getSavedData(mapId, world);
-        if (savedData == null) {
-            return;
-        }
+    private void handleItemFrame(ItemFrame itemFrame, boolean tickMap) {
         ChunkMap.TrackedEntity tracker = itemFrame.moonrise$getTrackedEntity();
-        if (tracker == null) {
+        if (tracker == null || tracker.serverEntity.entity.level() != world) {
             return;
         }
-        ItemStack item = itemFrame.getItem();
-        for (ServerPlayerConnection connection : tracker.seenBy()) {
-            ServerPlayer serverPlayer = connection.getPlayer(); // Paper
-            savedData.tickCarriedBy(serverPlayer, item, itemFrame);
-            Packet<?> updatePacket = savedData.getUpdatePacket(mapId, serverPlayer);
-            if (updatePacket != null) {
-                send(serverPlayer.connection, updatePacket);
-            }
-        }
+        tracker.serverEntity.leaf$updateItemFrame(itemFrame, tickMap); // Paper - Rework map holder tracking
     }
 
     private void handleStartTrack(StartSeen startSeen, boolean callEvent) {
@@ -261,6 +247,7 @@ public final class TrackerCtx {
                 tracker.serverEntity.sendPairingData(player, list::add);
                 connection.send(new ClientboundBundlePacket(list)); // #startTrackingEntity call after #send
                 entity.startSeenByPlayer(player);
+                tracker.serverEntity.leaf$onPairingAdded(player); // Paper - Rework map holder tracking
 
                 if (tracker.seenBy.size() == 1) {
                     world.debugSynchronizers().registerEntity(entity);
@@ -297,6 +284,7 @@ public final class TrackerCtx {
             if (!tracker.seenBy.remove(connection)) {
                 continue;
             }
+            tracker.serverEntity.leaf$onPairingRemoved(player); // Paper - Rework map holder tracking
             entity.stopSeenByPlayer(player);
             updated = true;
 

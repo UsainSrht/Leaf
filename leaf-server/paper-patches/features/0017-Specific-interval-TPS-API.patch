@@ -7,10 +7,10 @@ License: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 Gale - https://galemc.org
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 3a5cb82560c4296f7b937789ae3eae1baec86df0..97aef7cba3d47846cb392a578aa03a5769c58747 100644
+index 4e045e82584bc961bc141754b09d2ec6e1c93897..aec8da9a38f7eb5b3bfd28ae0d3c8d557db92a08 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -2852,6 +2852,23 @@ public final class CraftServer implements Server {
+@@ -2744,6 +2744,23 @@ public final class CraftServer implements Server {
          return this.getServer().getTPS();
      }
  

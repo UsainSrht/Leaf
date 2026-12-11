@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: lilingfengdev <145678359+lilingfengdev@users.noreply.github.com>
+Date: Thu, 18 Jan 2024 13:30:02 +0800
+Subject: [PATCH] Polpot: Make egg and snowball can knockback player
+
+Original project: https://github.com/HaHaWTH/Polpot
+
+Added knockback for snowball and egg.
+Set hurtMarked to true to be able to send velocity changes
+under Entity#sendChanges via ClientboundSetEntityMotionPacket
+
+diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java
+index f1034165b2f2c0eabc7a3459dbb26f607ca058f6..71fa618863502f9a73f537ab74c7bf91e56dee6e 100644
+--- a/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java
++++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java
+@@ -33,6 +33,17 @@ public class Snowball extends ThrowableBallProjectile {
+         return hitResult.getEntity().level().purpurConfig.snowballDamage >= 0 ? hitResult.getEntity().level().purpurConfig.snowballDamage : hitResult.getEntity() instanceof Blaze ? 3 : 0; // Purpur - Add configurable snowball damage
+     }
+ 
++    // Leaf start - Polpot - Make snowball can knockback player
++    @Override
++    protected void onHitEntity(final EntityHitResult hitResult) {
++        super.onHitEntity(hitResult);
++        if (org.dreeam.leaf.config.modules.gameplay.Knockback.snowballCanKnockback && hitResult.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
++            serverPlayer.knockback(0.4F, this.getX() - serverPlayer.getX(), this.getZ() - serverPlayer.getZ(), damageSources().generic(), 0.0F);
++            serverPlayer.markHurt();
++        }
++    }
++    // Leaf end - Polpot - Make snowball can knockback player
++
+     // Purpur start - options to extinguish fire blocks with snowballs - borrowed and modified code from ThrownPotion#onHitBlock and ThrownPotion#dowseFire
+     @Override
+     protected void onHitBlock(net.minecraft.world.phys.BlockHitResult blockHitResult) {
+diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java
+index 1d5449090d0649cb03cf87a0175aebedded20132..f299ff73c8c1f27ffca139f2586a6615ec35b6b1 100644
+--- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java
++++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java
+@@ -60,7 +60,14 @@ public class ThrownEgg extends ThrowableItemProjectile {
+     @Override
+     protected void onHitEntity(final EntityHitResult hitResult) {
+         super.onHitEntity(hitResult);
+-        hitResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.0F);
++        // Leaf start - Polpot - Make egg can knockback player
++        net.minecraft.world.entity.Entity entity = hitResult.getEntity();
++        entity.hurt(this.damageSources().thrown(this, this.getOwner()), 0.0F);
++        if (org.dreeam.leaf.config.modules.gameplay.Knockback.eggCanKnockback && entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
++            serverPlayer.knockback(0.4F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), damageSources().generic(), 0.0F);
++            serverPlayer.markHurt();
++        }
++        // Leaf end - Polpot - Make egg can knockback player
+     }
+ 
+     @Override

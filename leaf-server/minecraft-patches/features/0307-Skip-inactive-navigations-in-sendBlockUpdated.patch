@@ -1,0 +1,270 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UsainSrht <usainsrht@gmail.com>
+Date: Tue, 17 Nov 2026 18:57:35 +0300
+Subject: [PATCH] Skip inactive navigations in sendBlockUpdated
+
+
+diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
+index aee94c7ab636a15f20cb68bb16b52609f868ac7e..5c6163fe2edfd8e708bcc57ae6f20100e2ca80d7 100644
+--- a/net/minecraft/server/level/ServerLevel.java
++++ b/net/minecraft/server/level/ServerLevel.java
+@@ -210,6 +210,28 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+     private final LevelTicks<Fluid> fluidTicks = new LevelTicks<>(this::isPositionTickingWithEntitiesLoaded);
+     private final PathTypeCache pathTypesByPosCache = new PathTypeCache();
+     private final Set<Mob> navigatingMobs = new ObjectOpenHashSet<>();
++    // Leaf start - Skip inactive navigations in sendBlockUpdated
++    private final ObjectArrayList<PathNavigation> activeNavigations = new ObjectArrayList<>();
++
++    public void leaf$setNavigationActive(final PathNavigation navigation) {
++        if (navigation.leaf$activeIndex == -1) {
++            navigation.leaf$activeIndex = this.activeNavigations.size();
++            this.activeNavigations.add(navigation);
++        }
++    }
++
++    public void leaf$setNavigationInactive(final PathNavigation navigation) {
++        final int idx = navigation.leaf$activeIndex;
++        if (idx != -1) {
++            final PathNavigation tail = this.activeNavigations.pop();
++            if (tail != navigation) {
++                tail.leaf$activeIndex = idx;
++                this.activeNavigations.set(idx, tail);
++            }
++            navigation.leaf$activeIndex = -1;
++        }
++    }
++    // Leaf end - Skip inactive navigations in sendBlockUpdated
+     private volatile boolean isUpdatingNavigations;
+     protected final Raids raids;
+     private final ObjectLinkedOpenHashSet<BlockEventData> blockEvents = new ObjectLinkedOpenHashSet<>();
+@@ -2174,19 +2196,25 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+ 
+         this.getChunkSource().blockChanged(pos);
+         this.pathTypesByPosCache.invalidate(pos);
+-        if (this.paperConfig().misc.updatePathfindingOnBlockUpdate) { // Paper - option to disable pathfinding updates
++        if (this.paperConfig().misc.updatePathfindingOnBlockUpdate && !this.activeNavigations.isEmpty()) { // Paper - option to disable pathfinding updates // Leaf - Skip inactive navigations in sendBlockUpdated
+         VoxelShape oldShape = old.getCollisionShape(this, pos);
+         VoxelShape newShape = current.getCollisionShape(this, pos);
+-        if (Shapes.joinIsNotEmpty(oldShape, newShape, BooleanOp.NOT_SAME)) {
+-            List<PathNavigation> navigationsToUpdate = new ObjectArrayList<>();
++        if (oldShape != newShape && Shapes.joinIsNotEmpty(oldShape, newShape, BooleanOp.NOT_SAME)) { // Leaf - Skip inactive navigations in sendBlockUpdated
++            List<PathNavigation> navigationsToUpdate = null; // Leaf - Skip inactive navigations in sendBlockUpdated
+ 
+             try { // Paper - catch CME see below why
+-            for (Mob navigatingMob : this.navigatingMobs) {
+-                PathNavigation pathNavigation = navigatingMob.getNavigation();
++            // Leaf start - Skip inactive navigations in sendBlockUpdated
++            final Object[] rawNavigations = this.activeNavigations.elements();
++            for (int i = 0, len = this.activeNavigations.size(); i < len; ++i) {
++                final PathNavigation pathNavigation = (PathNavigation) rawNavigations[i];
+                 if (pathNavigation.shouldRecomputePath(pos)) {
++                    if (navigationsToUpdate == null) {
++                        navigationsToUpdate = new ObjectArrayList<>();
++                    }
+                     navigationsToUpdate.add(pathNavigation);
+                 }
+             }
++            // Leaf end - Skip inactive navigations in sendBlockUpdated
+             // Paper start - catch CME see below why
+             } catch (final java.util.ConcurrentModificationException concurrentModificationException) {
+                 // This can happen because the pathfinder update below may trigger a chunk load, which in turn may cause more navigators to register
+@@ -2197,6 +2225,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+             }
+             // Paper end - catch CME see below why
+ 
++            if (navigationsToUpdate != null) { // Leaf - Skip inactive navigations in sendBlockUpdated
+             try {
+                 this.isUpdatingNavigations = true;
+ 
+@@ -2206,6 +2235,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+             } finally {
+                 this.isUpdatingNavigations = false;
+             }
++            } // Leaf - Skip inactive navigations in sendBlockUpdated
+         }
+         } // Paper - option to disable pathfinding updates
+     }
+@@ -3465,6 +3495,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+                 }
+ 
+                 ServerLevel.this.navigatingMobs.add(mob);
++                mob.leaf$getOwnNavigation().leaf$setTracked(true); // Leaf - Skip inactive navigations in sendBlockUpdated
+             }
+ 
+             if (entity instanceof EnderDragon dragon) {
+@@ -3527,6 +3558,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+                 }
+ 
+                 ServerLevel.this.navigatingMobs.remove(mob);
++                mob.leaf$getOwnNavigation().leaf$setTracked(false); // Leaf - Skip inactive navigations in sendBlockUpdated
+             }
+ 
+             if (entity instanceof EnderDragon dragon) {
+diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
+index 3676b129ac8636fab91455a66d51f5a35d8ee4f3..1ec4d197b9d81c7e0aa95043249fc97d5def1a14 100644
+--- a/net/minecraft/world/entity/Mob.java
++++ b/net/minecraft/world/entity/Mob.java
+@@ -274,6 +274,11 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+         super.forceSetRotation(yRot, relativeY, xRot, relativeX);
+         this.disableLookControlThisTick();
+     }
++    // Leaf start - Skip inactive navigations in sendBlockUpdated
++    public final PathNavigation leaf$getOwnNavigation() {
++        return this.navigation;
++    }
++    // Leaf end - Skip inactive navigations in sendBlockUpdated
+ 
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+diff --git a/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java b/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java
+index e1ed0378256e421b729cdfcb7ece9bfc76fd0c4f..4981cfa8948e28eaf266811b3484bf18aaa8a625 100644
+--- a/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java
++++ b/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java
+@@ -64,6 +64,7 @@ public class FlyingPathNavigation extends PathNavigation {
+             this.recomputePath();
+         }
+         if (!this.leaf$preparePath()) return; // Kaiiju - petal - async path processing
++        this.leaf$updateListeningState(); // Leaf - Skip inactive navigations in sendBlockUpdated
+ 
+         if (!this.isDone()) {
+             if (this.canUpdatePath()) {
+@@ -80,6 +81,7 @@ public class FlyingPathNavigation extends PathNavigation {
+                 this.mob.getMoveControl().setWantedPosition(target.x, target.y, target.z, this.speedModifier);
+             }
+         }
++        this.leaf$updateListeningState(); // Leaf - Skip inactive navigations in sendBlockUpdated
+     }
+ 
+     @Override
+diff --git a/net/minecraft/world/entity/ai/navigation/PathNavigation.java b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
+index 4180bc3564dd0774f42537a4bfac12a1c3fd7402..16c11ca791e28798b53ecff1cbae0bd157ed1984 100644
+--- a/net/minecraft/world/entity/ai/navigation/PathNavigation.java
++++ b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
+@@ -56,6 +56,37 @@ public abstract class PathNavigation {
+     public final PathFinder pathFinder;
+     private boolean isStuck;
+     private float requiredPathLength = 16.0F;
++    // Leaf start - Skip inactive navigations in sendBlockUpdated
++    private boolean leaf$isTracked = false;
++    public int leaf$activeIndex = -1;
++
++    public final boolean leaf$isTracked() {
++        return this.leaf$isTracked;
++    }
++
++    public final boolean leaf$isActive() {
++        // Paths still being processed async count as active, so they are already listed when processing
++        // finishes, even if the mob doesn't tick its navigation before the next block update.
++        // shouldRecomputePath skips them until they are processed.
++        return this.path != null && (!this.path.isProcessed() || !this.path.isDone());
++    }
++
++    public final void leaf$setTracked(final boolean tracked) {
++        this.leaf$isTracked = tracked;
++        this.leaf$updateListeningState();
++    }
++
++    public final void leaf$updateListeningState() {
++        if (!(this.level instanceof ServerLevel serverLevel)) {
++            return;
++        }
++        if (this.leaf$isTracked && this.leaf$isActive()) {
++            serverLevel.leaf$setNavigationActive(this);
++        } else {
++            serverLevel.leaf$setNavigationInactive(this);
++        }
++    }
++    // Leaf end - Skip inactive navigations in sendBlockUpdated
+ 
+     public PathNavigation(final Mob mob, final Level level) {
+         this.mob = mob;
+@@ -107,6 +138,7 @@ public abstract class PathNavigation {
+             this.leaf$setPath(null);
+             this.leaf$setPath(this.createPath(this.targetPos, this.reachRange));
+             // Kaiiju end - petal - async path processing
++            this.leaf$updateListeningState(); // Leaf - Skip inactive navigations in sendBlockUpdated
+             this.timeLastRecompute = this.level.getGameTime();
+             this.hasDelayedRecomputation = false;
+         }
+@@ -258,6 +290,8 @@ public abstract class PathNavigation {
+     }
+ 
+     public boolean moveTo(final @Nullable Path newPath, final double speedModifier) {
++        // Leaf start - Skip inactive navigations in sendBlockUpdated
++        try {
+         if (newPath == null) {
+             this.leaf$setPath(null); // Kaiiju - petal - async path processing
+             return false;
+@@ -287,6 +321,10 @@ public abstract class PathNavigation {
+         }
+ 
+         return true;
++        } finally {
++            this.leaf$updateListeningState();
++        }
++        // Leaf end - Skip inactive navigations in sendBlockUpdated
+     }
+ 
+     // Kaiiju start - petal - async path processing
+@@ -327,6 +365,7 @@ public abstract class PathNavigation {
+             this.recomputePath();
+         }
+         if (!this.leaf$preparePath()) return; // Kaiiju - petal - async path processing - skip pathfinding if we're still processing
++        this.leaf$updateListeningState(); // Leaf - Skip inactive navigations in sendBlockUpdated
+ 
+         if (!this.isDone()) {
+             if (this.canUpdatePath()) {
+@@ -344,6 +383,7 @@ public abstract class PathNavigation {
+                 this.mob.getMoveControl().setWantedPosition(target.x, this.getGroundY(target), target.z, this.speedModifier);
+             }
+         }
++        this.leaf$updateListeningState(); // Leaf - Skip inactive navigations in sendBlockUpdated
+     }
+ 
+     protected double getGroundY(final Vec3 target) {
+@@ -470,6 +510,7 @@ public abstract class PathNavigation {
+ 
+     public void stop() {
+         this.leaf$setPath(null); // Kaiiju - petal - async path processing
++        this.leaf$updateListeningState(); // Leaf - Skip inactive navigations in sendBlockUpdated
+     }
+ 
+     protected abstract Vec3 getTempMobPos();
+diff --git a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
+index d1d12468e22df62b72a70af897523f05ca62b693..aef345626ee8b9bf2f0e347c1f822d8c18f30fd3 100644
+--- a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
++++ b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
+@@ -122,7 +122,16 @@ public class HappyGhast extends Animal {
+     private void adultGhastSetup() {
+         this.moveControl = new Ghast.GhastMoveControl<>(this, true, this::isOnStillTimeout);
+         this.lookControl = new HappyGhast.HappyGhastLookControl();
++        // Leaf start - Skip inactive navigations in sendBlockUpdated
++        final boolean wasTracked = this.navigation != null && this.navigation.leaf$isTracked();
++        if (wasTracked) {
++            this.navigation.leaf$setTracked(false);
++        }
+         this.navigation = this.createNavigation(this.level());
++        if (wasTracked) {
++            this.navigation.leaf$setTracked(true);
++        }
++        // Leaf end - Skip inactive navigations in sendBlockUpdated
+         if (this.level() instanceof ServerLevel serverLevel) {
+             this.removeAllGoals(goal -> true);
+             this.registerGoals();
+@@ -134,7 +143,16 @@ public class HappyGhast extends Animal {
+     private void babyGhastSetup() {
+         this.moveControl = new FlyingMoveControl<>(this, 180, true);
+         this.lookControl = new StandardLookControl(this);
++        // Leaf start - Skip inactive navigations in sendBlockUpdated
++        final boolean wasTracked = this.navigation != null && this.navigation.leaf$isTracked();
++        if (wasTracked) {
++            this.navigation.leaf$setTracked(false);
++        }
+         this.navigation = this.createBabyNavigation(this.level());
++        if (wasTracked) {
++            this.navigation.leaf$setTracked(true);
++        }
++        // Leaf end - Skip inactive navigations in sendBlockUpdated
+         this.setServerStillTimeout(0);
+         this.removeAllGoals(goal -> true);
+     }

@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Taiyou06 <kaandindar21@gmail.com>
+Date: Fri, 9 May 2025 23:50:55 +0200
+Subject: [PATCH] Only tick items at hand
+
+
+diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
+index bbce666af3f9c6049197d5f56ae505af175adb53..4031293fc3597a0d4e13350aa406b0e018f068d7 100644
+--- a/net/minecraft/server/level/ServerPlayer.java
++++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -912,12 +912,19 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+             // Paper end - Rework map holder tracking
+             }
+ 
++            // Leaf start - Only tick items at hand
++            if (org.dreeam.leaf.config.modules.opt.OptimizeItemTicking.onlyTickItemsInHand) {
++                this.synchronizeSpecialItemUpdates(this.getMainHandItem());
++                this.synchronizeSpecialItemUpdates(this.getOffhandItem());
++            } else {
+             for (int i = 0; i < this.getInventory().getContainerSize(); i++) {
+                 ItemStack itemStack = this.getInventory().getItem(i);
+                 if (!itemStack.isEmpty()) {
+                     this.synchronizeSpecialItemUpdates(itemStack);
+                 }
+             }
++            }
++            // Leaf end - Only tick items at hand
+ 
+             if (this.getHealth() != this.lastSentHealth
+                 || this.lastSentFood != this.foodData.getFoodLevel()
+diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
+index acdaf70a20b8fb3afba101d2c3eee4993eefc428..b4fbb8d839e2f27e08f62851e914495eb8bc7644 100644
+--- a/net/minecraft/world/entity/player/Player.java
++++ b/net/minecraft/world/entity/player/Player.java
+@@ -543,7 +543,13 @@ public abstract class Player extends Avatar implements ContainerUser {
+         }
+ 
+         this.tickRegeneration();
++        // Leaf start - Only tick items at hand
++        if (org.dreeam.leaf.config.modules.opt.OptimizeItemTicking.onlyTickItemsInHand) {
++            this.getMainHandItem().inventoryTick(this.level(), this, EquipmentSlot.MAINHAND);
++        } else {
+         this.inventory.tick();
++        }
++        // Leaf end - Only tick items at hand
+         if (this.abilities.flying && !this.isPassenger()) {
+             this.resetFallDistance();
+         }

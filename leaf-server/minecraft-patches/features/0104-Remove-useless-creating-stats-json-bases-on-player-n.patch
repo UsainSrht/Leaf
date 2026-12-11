@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dreeam <61569423+Dreeam-qwq@users.noreply.github.com>
+Date: Tue, 27 Feb 2024 03:17:10 -0500
+Subject: [PATCH] Remove useless creating stats json bases on player name logic
+
+
+diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
+index 312c3d3d8e21b3756a41142a9e147d1cc5ddef51..e07bd12122db64dd5c9b48219580a86f632ac404 100644
+--- a/net/minecraft/server/players/PlayerList.java
++++ b/net/minecraft/server/players/PlayerList.java
+@@ -1299,6 +1299,8 @@ public abstract class PlayerList {
+             return uuidStatsFile;
+         }
+ 
++        // Leaf start - Remove useless creating stats json bases on player name logic
++        /*
+         String playerNameStatsFile = gameProfile.name() + ".json";
+         if (FileUtil.isValidPathSegment(playerNameStatsFile)) {
+             Path playerNameStatsPath = statFolder.resolve(playerNameStatsFile);
+@@ -1311,6 +1313,8 @@ public abstract class PlayerList {
+                 }
+             }
+         }
++        */
++        // Leaf end - Remove useless creating stats json bases on player name logic
+ 
+         return uuidStatsFile;
+     }

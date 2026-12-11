@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hayanesuru <hayanesuru@outlook.jp>
+Date: Tue, 6 May 2025 17:44:16 +0900
+Subject: [PATCH] Protocol Core
+
+
+diff --git a/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java b/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
+index 8afe7b31af649999d8848912a9edff1e10d4d3b7..cf2dcaee24a2fb4f1f81dc5cde15c6cc5ca9e5a8 100644
+--- a/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
++++ b/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
+@@ -40,6 +40,12 @@ public interface CustomPacketPayload {
+ 
+             @Override
+             public void encode(final B output, final CustomPacketPayload value) {
++                // Leaf start - Protocol core
++                if (value instanceof org.dreeam.leaf.protocol.LeafCustomPayload payload) {
++                    org.dreeam.leaf.protocol.Protocols.write(output, payload);
++                    return;
++                }
++                // Leaf end - Protocol core
+                 this.writeCap(output, value.type(), value);
+             }
+ 
+diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
+index 5d0d1d57602ca6f1da2d38612637698aa0d71f05..e772c16f5752c9c2279f2d8b3b88c484608ea749 100644
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -2004,6 +2004,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+ 
+         profiler.popPush("server gui refresh");
+ 
++        org.dreeam.leaf.protocol.Protocols.tickServer(this); // Leaf - Protocol core
++
+         for (Runnable tickable : this.tickables) {
+             tickable.run();
+         }
+diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
+index f4d2dbca8d27925e41617b2fe6d731e184958dc0..bbce666af3f9c6049197d5f56ae505af175adb53 100644
+--- a/net/minecraft/server/level/ServerPlayer.java
++++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -847,6 +847,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+             }
+         }
+         // Purpur end - Ridables
++        org.dreeam.leaf.protocol.Protocols.tickPlayer(this); // Leaf - Protocol core
+     }
+ 
+     private void updatePlayerAttributes() {
+diff --git a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
+index 68435eec4920aa4931af24e294ca44b93ad43881..598f5344bdc97f28787eaa53f1781e91119dd99f 100644
+--- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
+@@ -189,6 +189,12 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+             return;
+         }
+ 
++        // Leaf start - Protocol core
++        if (this instanceof ServerGamePacketListenerImpl gamePacketListener) {
++            org.dreeam.leaf.protocol.Protocols.handle(gamePacketListener.player, discardedPayload);
++        }
++        // Leaf end - Protocol core
++
+         final net.minecraft.resources.Identifier identifier = packet.payload().type().id();
+         final byte[] data = discardedPayload.data();
+         try {
+diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
+index 641afe07f09939847668e771d4ba406061577d37..f09dc6b88dc4c6f06742af75e49b1bd4ba5481e3 100644
+--- a/net/minecraft/server/players/PlayerList.java
++++ b/net/minecraft/server/players/PlayerList.java
+@@ -461,6 +461,7 @@ public abstract class PlayerList {
+     public net.kyori.adventure.text.@Nullable Component remove(final ServerPlayer player, final net.kyori.adventure.text.@Nullable Component leaveMessage) {
+         // Paper end - Fix kick event leave message not being sent
+         org.purpurmc.purpur.task.BossBarTask.removeFromAll(player.getBukkitEntity()); // Purpur - Implement TPSBar
++        org.dreeam.leaf.protocol.Protocols.disconnected(player); // Leaf - Protocol core
+         net.minecraft.server.network.ServerGamePacketListenerImpl.afkCooldown.removeLong(player.getBukkitEntity().getUniqueId()); // Leaf - Improve Purpur AFK system
+         ServerLevel level = player.level();
+         player.awardStat(Stats.LEAVE_GAME);
