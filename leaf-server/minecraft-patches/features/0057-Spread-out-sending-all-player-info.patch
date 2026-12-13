@@ -145,10 +145,10 @@ index 0d90cc832026d3a9230f36d596839ffdfcf2e2ae..70c4efe629ff7b331bfffa91b241c938
      public void broadcastAll(Packet packet, net.minecraft.world.entity.player.Player entityhuman) {
          for (ServerPlayer entityplayer : this.players) { // Paper - replace for i with for each for thread safety
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index 09ddaa455a95509aded455430d1b9696aca096cc..acdaf70a20b8fb3afba101d2c3eee4993eefc428 100644
+index 4a4b25c870d11d6f7325c1d451363219f0738efc..07656d6d864a6deee02644e481749d63e7ef4020 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -218,9 +218,12 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -220,9 +220,12 @@ public abstract class Player extends Avatar implements ContainerUser {
      }
      // Purpur end - Ridables
  

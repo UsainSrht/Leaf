@@ -231,7 +231,7 @@ index d8cacf975c2c35e5fe7370bd5b007fbe0d4bd031..2e3790e0cd8a3e4be0326b08d4cc40d9
          }
      }
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 5caf88190aedb50d6e8bfa0b99b15ceac780ada2..bc70641bca01491aaf3e47034dbf91de8e23b6c6 100644
+index ae0afc53efda6f1582bec2bdcd187f222d1a68b4..f53c68482f2ade6ee51e3031fd1fe40743a2507f 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -3121,6 +3121,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -2435,7 +2435,7 @@ index d70da6754175aa8899fd56af46d3d904764334de..b67a8afe0478e1b264140a1c55d80513
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
-index 955ca147c20dbad8df5e8c2797b15b53a7af3b8c..859e0a4bfa73b28f54e6730102077abba7ff0f18 100644
+index da0414ba3e1539a3cd7cbe31412ae788188a1848..b33b8880198e818f058209993110245721aa354e 100644
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
 @@ -85,7 +85,7 @@ import net.minecraft.world.phys.shapes.Shapes;

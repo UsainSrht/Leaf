@@ -89,10 +89,10 @@ index fffb0a9d8c55c861910883fa0fde2f3c753d639a..0942442139376284ec99560352ae293b
          private static final String PREFIX = "data:image/png;base64,";
          public static final Codec<ServerStatus.Favicon> CODEC = Codec.STRING.comapFlatMap(string -> {
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 6752e270b381cf19a4264f176f55a4a85614f026..2fa4eb7ff8ce7ca4790158c8ae767d125a907368 100644
+index 22b633575782d3a98a9a3bbf03bd5adae7a2c376..d218dfa1e30b14c8bfca4f7efa2b41493f676740 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -822,6 +822,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -825,6 +825,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
  
      @Override
      public boolean enforceSecureProfile() {

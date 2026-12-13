@@ -5,15 +5,15 @@ Subject: [PATCH] Virtual thread support for chat executor
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index 9ac126b51a739782c76b77676c2a64f417bf1860..0bebfe86e32b54946e5cdd7beaa1a2ced940a677 100644
+index c997a5c6c6a4c7e4025ca034b50c9cf06183b0de..427449713433a712c005f83c6066777cde3365e7 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -553,9 +553,11 @@ public class GlobalConfiguration extends ConfigurationPart {
+@@ -601,9 +601,11 @@ public class GlobalConfiguration extends ConfigurationPart {
                      _chatExecutorMaxSize = _chatExecutorCoreSize;
                  }
  
 +                if (!org.dreeam.leaf.config.modules.opt.VirtualThreadSupport.asyncChatExecutor) { // Leaf - Virtual thread support for chat executor
-                 java.util.concurrent.ThreadPoolExecutor executor = (java.util.concurrent.ThreadPoolExecutor) net.minecraft.server.MinecraftServer.getServer().chatExecutor;
+                 java.util.concurrent.ThreadPoolExecutor executor = (java.util.concurrent.ThreadPoolExecutor) server.chatExecutor;
                  executor.setCorePoolSize(_chatExecutorCoreSize);
                  executor.setMaximumPoolSize(_chatExecutorMaxSize);
 +                } // Leaf - Virtual thread support for chat executor

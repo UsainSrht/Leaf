@@ -427,10 +427,10 @@ index f108dfaca6e03c5dbdec9e7c0623a86a5267001e..f0a36b40ae8a43299a783ad8ee937f94
                  List<ClientboundUpdateAdvancementsPacket.PositionedAdvancement> convertedAdded = added.stream()
                      .map(ClientboundUpdateAdvancementsPacket.PositionedAdvancement::fromNode)
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 2fa4eb7ff8ce7ca4790158c8ae767d125a907368..86b12d27ac1740cb2223b5282a50f6ddbbe4572b 100644
+index d218dfa1e30b14c8bfca4f7efa2b41493f676740..67bc2bd302cb404ffc90e3a570be7824b5930300 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -267,6 +267,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -270,6 +270,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
          org.purpurmc.purpur.PurpurConfig.registerCommands();
          // Purpur end - Purpur config files
          org.dreeam.leaf.command.LeafCommands.registerCommands(this); // Leaf - Leaf commands
@@ -456,7 +456,7 @@ index 30645c66e34abc32592e2bd56ec348917a9ef49f..c933f5c5b4679163d757af3df174a616
                  continue;
              }
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index a967c5d37232c64740c7ccc8458cf03049391c21..2a854d5f4e63c5fe770701abd2de69254c55f7c4 100644
+index 4cbebc8ac8ff1c10535ddf27a73bcaefe87104e7..e4fee95ae8d9f2aaeb4522dd21e70f47642c0eb9 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -197,7 +197,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -721,7 +721,7 @@ index a967c5d37232c64740c7ccc8458cf03049391c21..2a854d5f4e63c5fe770701abd2de6925
          // Paper start - extra debug info
          if (entity.valid) {
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 6b45da36b1bbf1e796b45af75ad4b5ee528f0427..f4d2dbca8d27925e41617b2fe6d731e184958dc0 100644
+index 095d83ead9d702ddd7579086f1c1a5644dcf4fc7..0de096150feb2ae392ff505180f08c5df6fdd934 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -487,6 +487,8 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
@@ -741,7 +741,7 @@ index 6b45da36b1bbf1e796b45af75ad4b5ee528f0427..f4d2dbca8d27925e41617b2fe6d731e1
          // CraftBukkit start
          if (this.joining) {
              this.joining = false;
-@@ -1687,6 +1690,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1688,6 +1691,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
              return this;
          }
  
@@ -749,7 +749,7 @@ index 6b45da36b1bbf1e796b45af75ad4b5ee528f0427..f4d2dbca8d27925e41617b2fe6d731e1
          this.isChangingDimension = true;
          LevelData levelData = newLevel.getLevelData();
          this.connection.restartClientLoadTimerAfterRespawn(); // Paper - reset client world load status on cross-dimension teleport
-@@ -2032,6 +2036,12 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2033,6 +2037,12 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
              return OptionalInt.empty();
          } else {
              // CraftBukkit start
@@ -762,7 +762,7 @@ index 6b45da36b1bbf1e796b45af75ad4b5ee528f0427..f4d2dbca8d27925e41617b2fe6d731e1
              this.containerMenu = menu; // Moved up
              if (!this.isImmobile()) {
                  this.connection.send(new ClientboundOpenScreenPacket(menu.containerId, menu.getType(), java.util.Objects.requireNonNullElseGet(title, menu::getTitle))); // Paper - Add titleOverride to InventoryOpenEven
-@@ -2126,6 +2136,11 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2127,6 +2137,11 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
      }
      @Override
      public void closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason reason) {
@@ -1182,10 +1182,10 @@ index acad145c5378081425cff71b9eec8fd6d8426a13..44055855e4a6fb9ad40a2659e8349f75
          this.containerId = containerId;
      }
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index 52481ad5874063fc47bcb52f324bbd847578a1dd..6341fc5c2fc92a726e86e2d478b35722d1ecdfcd 100644
+index 19b9db9dae1fd46cdb04142513025896381f5624..0d71f1298a8b04a598ab3d9e7c3c68fb0d1692ed 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
-@@ -407,8 +407,8 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -414,8 +414,8 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
                  capturedBlockEntities = new java.util.ArrayList<>(level.capturedBlockEntities.values());
                  level.capturedBlockEntities.clear();
  

@@ -124,10 +124,10 @@ index 1c55df5ff8056113f0e139134c2e4633c8ea4eda..5389a5c44f9f9d6d0f1641511b505752
      private static final Codec<Object> ARG_CODEC = Codec.either(PRIMITIVE_ARG_CODEC, ComponentSerialization.CODEC)
          .xmap(
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index c5be41e66a62282913dacc2d9b3d551367ca3331..72ab6239c2b608de6c1e064375b13d2a9f45a692 100644
+index f3154bc448a990bbb18b2f58144d639a21678e1f..4b3a9e5fe9d465be73cd2379f7655093d21c3476 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -449,7 +449,7 @@ public class ServerEntity {
+@@ -446,7 +446,7 @@ public class ServerEntity {
          if (this.entity instanceof LivingEntity livingEntity) {
              List<Pair<EquipmentSlot, ItemStack>> slots = new ArrayList<>();
  
@@ -137,7 +137,7 @@ index c5be41e66a62282913dacc2d9b3d551367ca3331..72ab6239c2b608de6c1e064375b13d2a
                  if (!itemStack.isEmpty()) {
                      slots.add(Pair.of(slot, itemStack.copy()));
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 7455d97d2f690aa6487fdc3e82845d3689a27c65..c054d51f6e794b7b9e2b8ce9f1b2618f8bb8aa24 100644
+index 517480f195ff1e3a931af157cd64ebbdee6614cb..07236c200d90d8f40526bbcf2b513d75b48e8f1e 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -1471,7 +1471,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -150,10 +150,10 @@ index 7455d97d2f690aa6487fdc3e82845d3689a27c65..c054d51f6e794b7b9e2b8ce9f1b2618f
          return ret;
      }
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 01e8402a828a4d496ab7c0c47d46d24021e97110..8b09959b9c60bbaf2d2309d21e0621eea7471047 100644
+index 7803e9ad7a4edbb369c6734c75144314a0caedb3..4116450ac7be5fecf584cfe0bc8cb85883b27386 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -1293,7 +1293,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1294,7 +1294,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                      this.getInventory().getNonEquipmentItems().set(i, net.minecraft.world.item.ItemStack.EMPTY);
                  }
              }
@@ -358,10 +358,10 @@ index 3405831b85aef824b1e1581c8baeb7251d1998ca..b55646ee2dfb12ab8dc4741e9b485c6a
              ItemStack itemStack = this.equipment.get(slot); // Paper
              if (!itemStack.isEmpty() && !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index 06e9edc18362d588d6f638646e44120612f29d13..09ddaa455a95509aded455430d1b9696aca096cc 100644
+index 9c26c58930588716500e2b8d5d5c9872ecabbc75..4a4b25c870d11d6f7325c1d451363219f0738efc 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -401,7 +401,7 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -403,7 +403,7 @@ public abstract class Player extends Avatar implements ContainerUser {
      }
  
      private boolean isEquipped(final Item item) {
@@ -371,10 +371,10 @@ index 06e9edc18362d588d6f638646e44120612f29d13..09ddaa455a95509aded455430d1b9696
              Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
              if (itemStack.is(item) && equippable != null && equippable.slot() == slot) {
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index 05b81b3d5dff55684079b3251664afe571ca1544..f65999ee355d5ebd03e1010cdfe48226a78cfe55 100644
+index ede4f926c7ac48977e8c17bfe49ce7f32d694e03..6f507a59130076e2d1c0affde913d4c40e53934e 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
-@@ -1210,7 +1210,7 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -1220,7 +1220,7 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
  
      private void addAttributeTooltips(final Consumer<Component> consumer, final TooltipDisplay display, final @Nullable Player player) {
          if (display.shows(DataComponents.ATTRIBUTE_MODIFIERS)) {
@@ -507,10 +507,10 @@ index e204628f782855617436dc701b36ef28a7692a5b..f484f88f42fbc26371055cf2ebf33247
      private static final int[] SLOTS_FOR_SIDES = new int[]{1};
      public static final int DATA_LIT_DURATION = 1;
 diff --git a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-index 77e0534d5eb9b3d3905792c431b668e04efc7d6e..2312eddb1ec324f5552308bc48eb74d831cd5223 100644
+index d796312eefe60c64469d79525e625b94369154e3..159e7556a22d128e48de810743a92eaac88ef343 100644
 --- a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
 +++ b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-@@ -361,7 +361,7 @@ public class MapItemSavedData extends SavedData {
+@@ -385,7 +385,7 @@ public class MapItemSavedData extends SavedData {
      // Paper end - Rework map holder tracking
  
      private static boolean hasMapInvisibilityItemEquipped(final Player player) {

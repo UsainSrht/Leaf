@@ -5,7 +5,7 @@ Subject: [PATCH] cache collision list
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 64fabc486b602fd4dd792ad45bc8513a4356cbd5..85a39ad882946e72e38f0c0f84c21557af516abd 100644
+index d793f7b4fc7e96e1ec42f06d3144302ada0adb68..441fcc26d33a0b5d665cc179f3b88e22d66dd4c8 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -1221,6 +1221,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

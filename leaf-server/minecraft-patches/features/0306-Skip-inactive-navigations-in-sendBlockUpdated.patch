@@ -5,7 +5,7 @@ Subject: [PATCH] Skip inactive navigations in sendBlockUpdated
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index aee94c7ab636a15f20cb68bb16b52609f868ac7e..5c6163fe2edfd8e708bcc57ae6f20100e2ca80d7 100644
+index 513b6080dcd765678994267e2e83d6d27051e42a..4a7d8d97a9c348d8427c43e072342b071646a795 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -210,6 +210,28 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

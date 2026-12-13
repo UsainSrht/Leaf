@@ -516,12 +516,12 @@ index ba32d58c33c65b1384baa7616da64f7a4a1f0d1d..da8dc6d62bb6071da150378c1daf384a
 +    // Gale end - branding changes - version fetcher
  }
 diff --git a/src/main/java/com/destroystokyo/paper/console/PaperConsole.java b/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
-index 7bd3c2dd6034616d1d794b2da642546d12ce7d91..bec4246a37cd47a2457f05e56b6c1a53ee5769cf 100644
+index 9d2fe63baff47cc95936edcef342bb69a491097d..1e2ffba05b4f3fb6f465a9eaa0c5fc1b4ce257c0 100644
 --- a/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
 +++ b/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
-@@ -27,7 +27,7 @@ public final class PaperConsole extends SimpleTerminalConsole {
-     @Override
-     protected LineReader buildReader(LineReaderBuilder builder) {
+@@ -56,7 +56,7 @@ public final class PaperConsole {
+ 
+     private LineReader buildReader(LineReaderBuilder builder) {
          builder
 -                .appName("Paper")
 +                .appName("Leaf") // Leaf - Rebrand

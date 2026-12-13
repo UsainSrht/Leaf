@@ -5,10 +5,10 @@ Subject: [PATCH] Configurable vanilla username check
 
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index f85467e4d6984ea355323e9eade4ae8108d8e958..0f3a39fd2d5b93d6adcc3a03cd903ae624aa2192 100644
+index 4e0351752ae640deda40c14a7b5b0ae4d0cc2cb4..ce2f7521e4f23e9866da964e2c38baa0dff12e93 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -2760,7 +2760,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2761,7 +2761,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          if (this.level().purpurConfig.idleTimeoutUpdateTabList) {
              String scoreboardName = getScoreboardName();
              String playerListName = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().serialize(getBukkitEntity().playerListName());

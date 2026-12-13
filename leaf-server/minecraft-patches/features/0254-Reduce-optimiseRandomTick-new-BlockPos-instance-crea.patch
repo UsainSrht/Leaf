@@ -27,7 +27,7 @@ index fd1fe87bb891ad66b6edb35e9d7c363f9efa5790..4fa1b9f2205ae0990561483372fb8091
  
          // Perform the walk over all directly reachable redstone wire blocks, propagating wire value
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index dd3748628a720821724b7d0f673bb83f263a773f..e403477457f47bf9391ba2dca1f4dd269e2d63bf 100644
+index 98f3abbac74888a76f8fa36863542ad49d8a5449..e8fabed721d501e15753e223392df4d5c493f258 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -1172,6 +1172,8 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

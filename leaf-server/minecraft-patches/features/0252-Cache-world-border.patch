@@ -18,7 +18,7 @@ prominent legal notice accompanying the corresponding source:
 Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index a4e068c1321e1fc2d39362db637c28d5d1cd8c8f..dd3748628a720821724b7d0f673bb83f263a773f 100644
+index 10290deb43becb9eb5449050ce613e60cb9a8ebb..98f3abbac74888a76f8fa36863542ad49d8a5449 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -246,6 +246,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

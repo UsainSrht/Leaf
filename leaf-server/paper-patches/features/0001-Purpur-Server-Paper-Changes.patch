@@ -656,10 +656,10 @@ index 530e062171c4b3f67bca973ee98670c3e852d90b..e28d2109ff6803a18a507e7f20f11ed4
      public Collection<GeneratedStructure> getStructures(int x, int z) {
          return this.getStructures(x, z, _ -> true);
 diff --git a/src/main/java/org/bukkit/craftbukkit/Main.java b/src/main/java/org/bukkit/craftbukkit/Main.java
-index 9659e3994adafc8bbde42ac4b690aa060ed6b83a..a22a03b1bf34eb6958eb1875d96def7e35155e52 100644
+index 6dc732ffe3cb6caa2183f5d1a7f9de1ca77bcc03..cc14759d600f14869cfec8f650f79ba69199f12b 100644
 --- a/src/main/java/org/bukkit/craftbukkit/Main.java
 +++ b/src/main/java/org/bukkit/craftbukkit/Main.java
-@@ -145,6 +145,14 @@ public class Main {
+@@ -151,6 +151,14 @@ public class Main {
                          .defaultsTo(new File[] {})
                          .describedAs("Plugin directory");
  
@@ -1733,13 +1733,14 @@ index a76e89c12afdf68aadc2742136d008a3f1b2e9aa..5aef45292bf6def0ed50a763a60541c9
 +    // Purpur end - Adopt MaterialRerouting
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java b/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java
-index e272a32fa809d13afd522ae981bab3cee2392c5b..c65180fb6e78427af96187d9b74f4be8a8f13f6e 100644
+index 198e4b39b8f2ab3b39abf1c479d3a4e90510456d..06a1b9a6af730f1ef40ffe4288ebdc6d111a6129 100644
 --- a/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java
-@@ -47,4 +47,10 @@ public class CraftMapRenderer extends MapRenderer {
-         }
+@@ -65,4 +65,11 @@ public class CraftMapRenderer extends MapRenderer {
+     public static boolean isPlayerMarker(Holder<MapDecorationType> type) {
+         return type.is(MapDecorationTypes.PLAYER) || type.is(MapDecorationTypes.PLAYER_OFF_MAP) || type.is(MapDecorationTypes.PLAYER_OFF_LIMITS);
      }
- 
++
 +    // Purpur start - Explorer Map API
 +    @Override
 +    public boolean isExplorerMap() {
@@ -1769,7 +1770,7 @@ index 3fdc1a27a72375054e5b02c4be8a24ed2a54f41e..cc347e10689b98b2e0689c6f74353321
          DefaultPermissions.registerPermission(CommandPermissions.PREFIX + "defaultgamemode", "Allows the user to change the default gamemode of the server", PermissionDefault.OP, commands);
          DefaultPermissions.registerPermission(CommandPermissions.PREFIX + "seed", "Allows the user to view the seed of the world", PermissionDefault.OP, commands);
 diff --git a/src/main/resources/log4j2.xml b/src/main/resources/log4j2.xml
-index 4d881018248133d51661b45a087ebafdca62be8f..7441a667831a2f26c73bd03754846a9fd2a3353a 100644
+index 60c6c83721075b443c0bee0389094fe92c4b3072..5dee55343b6949e9fae4133bb813f4e5a1bf756f 100644
 --- a/src/main/resources/log4j2.xml
 +++ b/src/main/resources/log4j2.xml
 @@ -2,7 +2,16 @@
@@ -1788,7 +1789,7 @@ index 4d881018248133d51661b45a087ebafdca62be8f..7441a667831a2f26c73bd03754846a9f
 +            </PatternLayout>
 +            <!-- Purpur end -->
          </Queue>
-         <TerminalConsole name="TerminalConsole">
+         <PearlConsole name="TerminalConsole">
              <PatternLayout>
 diff --git a/src/test/java/io/papermc/paper/permissions/MinecraftCommandPermissionsTest.java b/src/test/java/io/papermc/paper/permissions/MinecraftCommandPermissionsTest.java
 index 1ea22ed8e3817236103351f898f3a58bc8db4416..6e71d541b3f12af7bd5ee2252424643cee0a3991 100644

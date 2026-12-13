@@ -11,10 +11,10 @@ By default, the server will start rewriting all map datas to the disk after load
 This also slows down world saving a lot if you have a lot of maps
 
 diff --git a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-index 2312eddb1ec324f5552308bc48eb74d831cd5223..0fc6ccad2bf8ca7ca14bad4edf5dd33f61582319 100644
+index 159e7556a22d128e48de810743a92eaac88ef343..cbc553b8c8fabb7e7226d3b835bd9a733e1c3151 100644
 --- a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
 +++ b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-@@ -158,6 +158,7 @@ public class MapItemSavedData extends SavedData {
+@@ -163,6 +163,7 @@ public class MapItemSavedData extends SavedData {
          }
  
          this.vanillaRender.buffer = colors.array(); // Paper - Use Vanilla map renderer when possible

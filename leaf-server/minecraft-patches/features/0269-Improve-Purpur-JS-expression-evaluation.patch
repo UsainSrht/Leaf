@@ -129,10 +129,10 @@ index 160aa7d98d0a2f4e2801b819b0c31c9f8c15968a..de2ab4f82327929b02a98132e7aca8a1
          return ProjectileUtil.getMobArrow(this, projectile, power, firingWeapon);
      }
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index b4fbb8d839e2f27e08f62851e914495eb8bc7644..4aecccbcac806bae70bf5890555dae7afef976e1 100644
+index a2a8013ec4dccdad942add481c8b0d37e9a085cd..6e584de8280a5cd2b22d25ffb74dcb0f5443ca2e 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -1870,7 +1870,10 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -1879,7 +1879,10 @@ public abstract class Player extends Avatar implements ContainerUser {
      protected int getBaseExperienceReward(final ServerLevel level) {
          // Purpur start - Add player death exp control options
          if (!level.getGameRules().get(GameRules.KEEP_INVENTORY) && !this.isSpectator()) {
@@ -144,7 +144,7 @@ index b4fbb8d839e2f27e08f62851e914495eb8bc7644..4aecccbcac806bae70bf5890555dae7a
              try {
                  toDrop = Math.round(((Number) scriptEngine.eval("let expLevel = " + experienceLevel + "; " +
                      "let expTotal = " + totalExperience + "; " +
-@@ -1880,6 +1883,7 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -1889,6 +1892,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                  e.printStackTrace();
                  toDrop = experienceLevel * 7;
              }

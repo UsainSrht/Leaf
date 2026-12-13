@@ -50,7 +50,7 @@ index fbd881c0c96c940223614c7e07847555ab7b63f7..f29d48ea684d5319380660b083e37a94
              final CompoundTag save = poi.save();
              poi.setDirty(false);
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index eec6a205ff0e16db14048a5db3ba745c0db5432a..5caf88190aedb50d6e8bfa0b99b15ceac780ada2 100644
+index ca26d8dc31760b8a08fe7d9d693c25655f97dd43..ae0afc53efda6f1582bec2bdcd187f222d1a68b4 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -1755,6 +1755,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

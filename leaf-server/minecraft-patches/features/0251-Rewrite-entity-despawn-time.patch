@@ -120,7 +120,7 @@ index bbb925b9c6421ea30dc9fda1b17eff322ab35e25..7df1118cc3590103fbd5c73407d29428
  
          private final ChunkEntitySlices[] slices = new ChunkEntitySlices[REGION_SIZE * REGION_SIZE];
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 2c255d92d2df21457c02aa888df3f916c293bf28..a4e068c1321e1fc2d39362db637c28d5d1cd8c8f 100644
+index aa831f456454d89ea0bd83992281ddd4178bc103..10290deb43becb9eb5449050ce613e60cb9a8ebb 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -1138,6 +1138,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

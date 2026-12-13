@@ -5,10 +5,10 @@ Subject: [PATCH] Optimize getScaledTrackingDistance
 
 
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 86b12d27ac1740cb2223b5282a50f6ddbbe4572b..55104f24bf9d9048a328e52dabea348326b44d03 100644
+index 67bc2bd302cb404ffc90e3a570be7824b5930300..b11fe4d71bcc2640f6d8f33e709c03158ee7b3d7 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -987,11 +987,15 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -991,11 +991,15 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
  
      @Override
      public int getScaledTrackingDistance(final int range) {

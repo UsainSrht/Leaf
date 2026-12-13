@@ -46,10 +46,10 @@ index 351db55c7ac6bc7d9e398237f6ada706af86d6e8..695a541be9d8237af8a58c2f2a8f08b8
          // Paper end - Improved watchdog support - move final shutdown items here
      }
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index d9d999b982ff7dc1069c7c855db7161f1b57a247..6752e270b381cf19a4264f176f55a4a85614f026 100644
+index e02095603c49c09084ddcded090c47d701f716c4..22b633575782d3a98a9a3bbf03bd5adae7a2c376 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -416,6 +416,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -419,6 +419,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
  
          org.purpurmc.purpur.task.BossBarTask.startAll(); // Purpur - Implement TPSBar
          if (org.purpurmc.purpur.PurpurConfig.beeCountPayload) org.purpurmc.purpur.task.BeehiveTask.instance().register(); // Purpur - Give bee counts in beehives to Purpur clients

@@ -13,10 +13,10 @@ As part of: Paper (https://github.com/PaperMC/Paper)
 Licensed under: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 
 diff --git a/src/main/java/io/papermc/paper/configuration/Configurations.java b/src/main/java/io/papermc/paper/configuration/Configurations.java
-index f117257524647a2a8a7d4dbd851b90c77acc7ff3..c8893d78b25138b53701836617c81ae1a5f7494e 100644
+index d1082c8cbd93902ab8f14f5145d24f137c995de1..a3a78d9b92e67fa7240249c14e37881ebc22f072 100644
 --- a/src/main/java/io/papermc/paper/configuration/Configurations.java
 +++ b/src/main/java/io/papermc/paper/configuration/Configurations.java
-@@ -105,7 +105,7 @@ public abstract class Configurations<G, W> {
+@@ -124,7 +124,7 @@ public abstract class Configurations<G, W> {
          };
      }
  
@@ -25,7 +25,7 @@ index f117257524647a2a8a7d4dbd851b90c77acc7ff3..c8893d78b25138b53701836617c81ae1
          return node -> {
              ObjectMapper.Factory factory = (ObjectMapper.Factory) Objects.requireNonNull(node.options().serializers().get(type));
              ObjectMapper.Mutable<T> mutable = (ObjectMapper.Mutable<T>) factory.get(type);
-@@ -189,7 +189,7 @@ public abstract class Configurations<G, W> {
+@@ -231,7 +231,7 @@ public abstract class Configurations<G, W> {
          final YamlConfigurationLoader loader = result.loader();
          final ConfigurationNode node = loader.load();
          if (result.isNewFile()) { // add version to new files
@@ -34,7 +34,7 @@ index f117257524647a2a8a7d4dbd851b90c77acc7ff3..c8893d78b25138b53701836617c81ae1
          } else {
              this.verifyWorldConfigVersion(contextMap, node);
          }
-@@ -251,7 +251,7 @@ public abstract class Configurations<G, W> {
+@@ -293,7 +293,7 @@ public abstract class Configurations<G, W> {
              .build();
          final ConfigurationNode worldNode = worldLoader.load();
          if (newFile) { // set the version field if new file
@@ -43,7 +43,7 @@ index f117257524647a2a8a7d4dbd851b90c77acc7ff3..c8893d78b25138b53701836617c81ae1
          } else {
              this.verifyWorldConfigVersion(contextMap, worldNode);
          }
-@@ -303,6 +303,12 @@ public abstract class Configurations<G, W> {
+@@ -345,6 +345,12 @@ public abstract class Configurations<G, W> {
          return level.getServer().storageSource.getDimensionPath(level.dimension()).resolve(this.worldConfigFileName);
      }
  
@@ -56,7 +56,7 @@ index f117257524647a2a8a7d4dbd851b90c77acc7ff3..c8893d78b25138b53701836617c81ae1
      public static class ContextMap {
          private static final Object VOID = new Object();
  
-@@ -381,4 +387,25 @@ public abstract class Configurations<G, W> {
+@@ -424,4 +430,25 @@ public abstract class Configurations<G, W> {
              return "ContextKey{" + this.name + "}";
          }
      }
@@ -83,10 +83,10 @@ index f117257524647a2a8a7d4dbd851b90c77acc7ff3..c8893d78b25138b53701836617c81ae1
 +
  }
 diff --git a/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java b/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java
-index b23650befb0eb0f3a43c9a60a03453a91e0561d5..470dfb0c6e7e9733fcdadc3114019b1c9bab791d 100644
+index 59c881bee3313a88df158de375507990ad9dfe59..429c6741d65932b03e56cd142a613b2aed36c473 100644
 --- a/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java
 +++ b/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java
-@@ -410,13 +410,13 @@ public class PaperConfigurations extends Configurations<GlobalConfiguration, Wor
+@@ -421,13 +421,13 @@ public class PaperConfigurations extends Configurations<GlobalConfiguration, Wor
          }
      }
  
@@ -99,10 +99,10 @@ index b23650befb0eb0f3a43c9a60a03453a91e0561d5..470dfb0c6e7e9733fcdadc3114019b1c
  
 -    private static ContextMap createWorldContextMap(ServerLevel level) {
 +    public static ContextMap createWorldContextMap(ServerLevel level) { // Gale - Gale configuration - private -> public
-         return createWorldContextMap(level.getServer().storageSource.getDimensionPath(level.dimension()), level.dimension().identifier(), level.registryAccess(), level.getGameRules());
+         return createWorldContextMap(level.getServer(), level.dimension(), level.getGameRules());
      }
  
-@@ -472,9 +472,16 @@ public class PaperConfigurations extends Configurations<GlobalConfiguration, Wor
+@@ -513,9 +513,16 @@ public class PaperConfigurations extends Configurations<GlobalConfiguration, Wor
      }
  
      // Symlinks are not correctly checked in createDirectories

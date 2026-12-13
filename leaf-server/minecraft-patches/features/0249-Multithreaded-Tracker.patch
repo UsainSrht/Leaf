@@ -546,7 +546,7 @@ index e231f11e8ef01a66e3d33d6745a5475a965f086b..4eac753ec141e477fe6c423018c89e20
      }
  }
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c7a79856e 100644
+index f43bdb1fd64bed04aee7234233238cc93e74bade..bc4f16b7a44b062aaa4dc456766445c1ac065dfe 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
 @@ -59,11 +59,12 @@ public class ServerEntity {
@@ -623,16 +623,16 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
          }
  
          if (!this.trackedPlayers.isEmpty() && this.entity instanceof ItemFrame frame /*&& this.tickCount % 10 == 0*/) { // CraftBukkit - moved tickCount below // Paper - Perf: Only tick item frames if players can see it
-@@ -128,7 +138,7 @@ public class ServerEntity {
-             ItemStack itemStack = frame.getItem();
-             if (this.level.paperConfig().maps.itemFrameCursorUpdateInterval > 0 && this.tickCount % this.level.paperConfig().maps.itemFrameCursorUpdateInterval == 0 && itemStack.getItem() instanceof MapItem) { // CraftBukkit - Moved this.tickCounter % 10 logic here so item frames do not enter the other blocks // Paper - Make item frame map cursor update interval configurable
+@@ -129,7 +139,7 @@ public class ServerEntity {
+             final io.papermc.paper.configuration.type.number.IntOr.Disabled mapUpdateInterval = this.level.paperConfig().maps.itemFrameMapUpdateInterval; // Paper - Rework map holder tracking
+             if (mapUpdateInterval.enabled() && this.tickCount % mapUpdateInterval.intValue() == 0 && itemStack.getItem() instanceof MapItem) { // CraftBukkit - Moved this.tickCounter % 10 logic here so item frames do not enter the other blocks // Paper - Rework map holder tracking
                  MapId id = frame.cachedMapId; // Paper - Perf: Cache map ids on item frames
 -                MapItemSavedData data = MapItem.getSavedData(id, this.level);
 +                MapItemSavedData data = MapItem.getSavedData(id, this.level); // Leaf - Multithreaded tracker - diff on change
                  if (data != null) {
-                     // Paper start - Rework map holder tracking - tick the frame once, then update its viewers
+                     // Paper start - Rework map holder tracking - tick the frame once, viewers are sent the map's updates from their own tick
                      data.tickFrame(frame, itemStack);
-@@ -139,7 +149,7 @@ public class ServerEntity {
+@@ -141,7 +151,7 @@ public class ServerEntity {
                  }
              }
  
@@ -641,7 +641,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
          }
  
          Vec3 currentPosition = this.entity.trackingPosition();
-@@ -152,27 +162,27 @@ public class ServerEntity {
+@@ -154,27 +164,27 @@ public class ServerEntity {
          if (this.entity.needsSync || this.updateInterval.test(this.tickCount) || this.entity.getEntityData().isDirty()) {
              byte yRotn = Mth.packDegrees(this.entity.getYRot());
              byte xRotn = Mth.packDegrees(this.entity.getXRot());
@@ -674,7 +674,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
                  } else {
                      // Paper start - reduce allocation of Vec3 here
                      Vec3 base = this.positionCodec.base;
-@@ -182,7 +192,7 @@ public class ServerEntity {
+@@ -184,7 +194,7 @@ public class ServerEntity {
                      boolean positionChanged = (dx * dx + dy * dy + dz * dz) >= 7.62939453125E-6D;
                      // Paper end - reduce allocation of Vec3 here
                      boolean shouldSendPosition = positionChanged || this.tickCount % 60 == 0;
@@ -683,7 +683,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
                  }
  
                  if (org.dreeam.leaf.config.modules.opt.ReduceUselessPackets.reduceUselessEntityMovePackets && isUselessMoveEntityPacket(packet, shouldSendRotation)) packet = null; // Leaf - Dont send useless entity packets
-@@ -192,25 +202,25 @@ public class ServerEntity {
+@@ -194,25 +204,25 @@ public class ServerEntity {
                      if (movement != this.lastSentMovement) { // SparklyPaper start - skip distanceToSqr call in ServerEntity#sendChanges if the delta movement hasn't changed
                      double diff = movement.distanceToSqr(this.lastSentMovement);
                      if (diff > 1.0E-7 || diff > 0.0 && movement.lengthSqr() == 0.0) {
@@ -713,7 +713,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
                      this.synchronizer.sendToTrackingPlayers(packet);
                      this.sendDirtyEntityData();
                      if (packet.hasPosition()) {
-@@ -229,10 +239,10 @@ public class ServerEntity {
+@@ -231,10 +241,10 @@ public class ServerEntity {
                      this.sendDirtyEntityData();
                  }
  
@@ -726,7 +726,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
              if (Math.abs(yHeadRot - this.lastSentYHeadRot) >= 1) {
                  this.synchronizer.sendToTrackingPlayers(new ClientboundRotateHeadPacket(this.entity, yHeadRot));
                  this.lastSentYHeadRot = yHeadRot;
-@@ -246,21 +256,21 @@ public class ServerEntity {
+@@ -248,21 +258,21 @@ public class ServerEntity {
              // CraftBukkit start - Create PlayerVelocity event
              boolean cancelled = false;
  
@@ -753,7 +753,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
              // CraftBukkit end
              this.entity.syncVelocity = false;
              this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityMotionPacket(this.entity));
-@@ -268,9 +278,9 @@ public class ServerEntity {
+@@ -270,9 +280,9 @@ public class ServerEntity {
      }
  
      private @Nullable MovementPacket<ClientGamePacketListener> createMovePacket(
@@ -765,7 +765,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
              this.wasOnGround = this.entity.onGround();
              this.teleportDelay = 0;
              return ClientboundEntityPositionSyncPacket.of(this.entity, position);
-@@ -326,14 +336,14 @@ public class ServerEntity {
+@@ -328,14 +338,14 @@ public class ServerEntity {
      private void handleMinecartPosRot(final NewMinecartBehavior newMinecartBehavior, final byte yRotn, final byte xRotn, final boolean shouldSendRotation) {
          this.sendDirtyEntityData();
          if (newMinecartBehavior.lerpSteps.isEmpty()) {
@@ -782,7 +782,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
                          new ClientboundMoveMinecartPacket(
                              this.entity.getId(),
                              List.of(
-@@ -510,6 +520,7 @@ public class ServerEntity {
+@@ -507,6 +517,7 @@ public class ServerEntity {
          return Mth.unpackDegrees(this.lastSentYHeadRot);
      }
  
@@ -790,7 +790,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
      private void sendDirtyEntityData() {
          SynchedEntityData entityData = this.entity.getEntityData();
          List<SynchedEntityData.DataValue<?>> packedValues = entityData.packDirty();
-@@ -517,10 +528,12 @@ public class ServerEntity {
+@@ -514,10 +525,12 @@ public class ServerEntity {
              this.trackedDataValues = entityData.getNonDefaultValues();
              this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), packedValues));
          }
@@ -803,7 +803,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
                  // CraftBukkit start - Send scaled max health
                  if (this.entity instanceof ServerPlayer serverPlayer) {
                      serverPlayer.getBukkitEntity().injectScaledMaxHealth(attributes, false);
-@@ -533,6 +546,203 @@ public class ServerEntity {
+@@ -530,6 +543,205 @@ public class ServerEntity {
          }
      }
  
@@ -821,7 +821,8 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
 +            // Paper start - Rework map holder tracking - tick the frame once, then update its viewers
 +            data.tickFrame(frame, itemStack);
 +            for (final ServerPlayer player : this.mapFrameViewers) {
-+                this.addFrameMapViewer(player, id, data);
++                // re-adding existing viewers is a no-op, this subscribes viewers to map data that did not exist when they started tracking the frame
++                data.addFrameViewer(player, this.entity.getId());
 +            }
 +            // Paper end - Rework map holder tracking
 +        }
@@ -877,7 +878,8 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
 +            this.lastPassengers = passengers;
 +        }
 +        if (!tracker.seenBy.isEmpty() && this.entity instanceof ItemFrame frame /*&& this.tickCount % 10 == 0*/) { // CraftBukkit - moved tickCount below // Paper - Perf: Only tick item frames if players can see it
-+            ctx.updateItemFrame(frame, this.level.paperConfig().maps.itemFrameCursorUpdateInterval > 0 && this.tickCount % this.level.paperConfig().maps.itemFrameCursorUpdateInterval == 0 && frame.getItem().getItem() instanceof MapItem); // CraftBukkit - Moved this.tickCounter % 10 logic here so item frames do not enter the other blocks // Paper - Make item frame map cursor update interval configurable // Paper - Rework map holder tracking
++            final io.papermc.paper.configuration.type.number.IntOr.Disabled mapUpdateInterval = this.level.paperConfig().maps.itemFrameMapUpdateInterval; // Paper - Rework map holder tracking
++            ctx.updateItemFrame(frame, mapUpdateInterval.enabled() && this.tickCount % mapUpdateInterval.intValue() == 0 && frame.getItem().getItem() instanceof MapItem); // CraftBukkit - Moved this.tickCounter % 10 logic here so item frames do not enter the other blocks // Paper - Rework map holder tracking
 +            ctx.sendDirtyEntityData(tracker);
 +        }
 +
@@ -1008,7 +1010,7 @@ index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..6d66c811a4f5f31db56d6f8554d50c2c
          void sendToTrackingPlayers(Packet<? super ClientGamePacketListener> packet);
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 41853456cd6a769c5406875ccdd6dc8f0fa35e6f..2c255d92d2df21457c02aa888df3f916c293bf28 100644
+index a1aba69761cec538c29753c1decc37c74d3e7587..aa831f456454d89ea0bd83992281ddd4178bc103 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -245,6 +245,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

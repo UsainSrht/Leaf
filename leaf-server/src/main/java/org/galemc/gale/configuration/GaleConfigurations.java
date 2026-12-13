@@ -136,8 +136,8 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
     }
 
     @Override
-    protected ObjectMapper.Factory.Builder createGlobalObjectMapperFactoryBuilder() {
-        return defaultGlobalFactoryBuilder(super.createGlobalObjectMapperFactoryBuilder());
+    protected ObjectMapper.Factory.Builder createGlobalObjectMapperFactoryBuilder(final ContextMap contextMap) {
+        return defaultGlobalFactoryBuilder(super.createGlobalObjectMapperFactoryBuilder(contextMap));
     }
 
     private static ObjectMapper.Factory.Builder defaultGlobalFactoryBuilder(ObjectMapper.Factory.Builder builder) {

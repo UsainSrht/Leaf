@@ -6,10 +6,10 @@ Subject: [PATCH] Fix MC-270656
 Related MC issue: https://bugs.mojang.com/browse/MC/issues/MC-270656
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index bf1f7634198dd564545e8c018c23f840b7a0d8bd..6b45da36b1bbf1e796b45af75ad4b5ee528f0427 100644
+index 8a3e458ce8d15a8469d3b815c2e2ce52e493a351..095d83ead9d702ddd7579086f1c1a5644dcf4fc7 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -1139,6 +1139,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1140,6 +1140,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
      }
  
      public void trackStartFallingPosition() {
@@ -17,7 +17,7 @@ index bf1f7634198dd564545e8c018c23f840b7a0d8bd..6b45da36b1bbf1e796b45af75ad4b5ee
          if (this.fallDistance > 0.0 && this.startingToFallPosition == null) {
              this.startingToFallPosition = this.position();
              if (this.currentExplosionImpactPos != null && this.currentExplosionImpactPos.y <= this.startingToFallPosition.y) {
-@@ -1150,6 +1151,22 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1151,6 +1152,22 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          }
      }
  
@@ -40,7 +40,7 @@ index bf1f7634198dd564545e8c018c23f840b7a0d8bd..6b45da36b1bbf1e796b45af75ad4b5ee
      public void trackEnteredOrExitedLavaOnVehicle() {
          if (this.getVehicle() != null && this.getVehicle().isInLava()) {
              if (this.enteredLavaOnVehiclePosition == null) {
-@@ -1666,6 +1683,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1667,6 +1684,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
              this.connection.internalTeleport(PositionMoveRotation.of(transition), transition.relatives()); // CraftBukkit
              this.connection.resetPosition();
              transition.postTeleportTransition().onTransition(this);
@@ -48,7 +48,7 @@ index bf1f7634198dd564545e8c018c23f840b7a0d8bd..6b45da36b1bbf1e796b45af75ad4b5ee
              return this;
          }
  
-@@ -1714,6 +1732,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1715,6 +1733,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
              this.stopUsingItem();
          }
          // Paper end - Reset shield blocking on dimension change

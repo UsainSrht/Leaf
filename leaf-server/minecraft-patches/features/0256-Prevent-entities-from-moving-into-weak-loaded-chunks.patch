@@ -6,7 +6,7 @@ Subject: [PATCH] Prevent entities from moving into weak loaded chunks
 This also should mitigate most cases of memory leaks caused by massive weak loaded projectiles
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index e403477457f47bf9391ba2dca1f4dd269e2d63bf..43fa77a6342a0673fecfa1436be030407f990e44 100644
+index e8fabed721d501e15753e223392df4d5c493f258..9337d1bd166e81183b0426e2f7197562d26b47a8 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -258,8 +258,40 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

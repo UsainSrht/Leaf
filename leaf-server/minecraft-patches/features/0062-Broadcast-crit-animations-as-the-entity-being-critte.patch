@@ -13,10 +13,10 @@ As part of: MultiPaper (https://github.com/MultiPaper/MultiPaper)
 Licensed under: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 8b09959b9c60bbaf2d2309d21e0621eea7471047..d88e1aaf632cee74fadfe9640a41c43b956b5f2e 100644
+index 4116450ac7be5fecf584cfe0bc8cb85883b27386..c3566a211fb90468c96ecab65dbbb3b814cf1b41 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -2472,12 +2472,18 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2473,12 +2473,18 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
  
      @Override
      public void crit(final Entity entity) {
