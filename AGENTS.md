@@ -49,14 +49,14 @@ unhelpful, or stale. Do not update or rebuild the index unless asked.
 
 ## Validation policy
 
-The owner performs compilation, testing, benchmarking, and runtime validation.
+Compilation, testing, benchmarking, Gradle builds, and runtime validation are
+allowed when useful for verifying changes.
 
-Do not run Gradle builds, compilation, tests, JMH benchmarks, server startup,
-modifying formatters, or scripts that rewrite repository content. Patch system
-tasks are the exception.
+Do not run modifying formatters or scripts that rewrite unrelated repository
+content unless requested.
 
 Do not claim that a change compiles, passes tests, improves performance, or
-works at runtime without user-provided verification results.
+works at runtime unless verified directly or supported by user-provided results.
 
 ## Java conventions
 

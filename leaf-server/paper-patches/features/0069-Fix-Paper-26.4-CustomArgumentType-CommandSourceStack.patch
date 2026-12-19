@@ -1,0 +1,317 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UsainSrht <usainsrht@gmail.com>
+Date: Sat, 19 Dec 2026 19:48:43 +0300
+Subject: [PATCH] Fix Paper 26.4 CustomArgumentType CommandSourceStack
+ unwrapping (Paper#14622)
+
+
+diff --git a/src/main/java/io/papermc/paper/command/brigadier/argument/WrappedArgumentCommandNode.java b/src/main/java/io/papermc/paper/command/brigadier/argument/WrappedArgumentCommandNode.java
+index 2675a470233e410ddeca07e202fb324e62ef0308..7153c068c23edc816df82dd163d6b4769ab40bc1 100644
+--- a/src/main/java/io/papermc/paper/command/brigadier/argument/WrappedArgumentCommandNode.java
++++ b/src/main/java/io/papermc/paper/command/brigadier/argument/WrappedArgumentCommandNode.java
+@@ -46,7 +46,15 @@ public class WrappedArgumentCommandNode<NMS, API, S> extends ArgumentCommandNode
+     @Override
+     public void parse(final StringReader reader, final CommandContextBuilder<S> contextBuilder) throws CommandSyntaxException {
+         final int start = reader.getCursor();
+-        final API result = this.pureArgumentType.parse(reader, contextBuilder.getSource()); // Use the api argument parser
++        // Leaf start - Paper#14622 - pass CommandSourceStack to custom argument types
++        final S rawSource = contextBuilder.getSource();
++        final Object parseSource = !(rawSource instanceof CommandSourceStack)
++            && !(this.pureArgumentType instanceof VanillaArgumentProviderImpl.NativeWrapperArgumentType<?, ?>)
++            && rawSource instanceof net.minecraft.server.permissions.PermissionSetSupplier supplier
++            ? supplier.legacyCommandSourceStack()
++            : rawSource;
++        final API result = this.pureArgumentType.parse(reader, parseSource); // Use the api argument parser
++        // Leaf end - Paper#14622 - pass CommandSourceStack to custom argument types
+         final ParsedArgument<S, API> parsed = new ParsedArgument<>(start, reader.getCursor(), result); // Return an API parsed argument instead.
+ 
+         contextBuilder.withArgument(this.getName(), parsed);
+diff --git a/src/test/java/io/papermc/paper/command/brigadier/Brigadier264RegressionTest.java b/src/test/java/io/papermc/paper/command/brigadier/Brigadier264RegressionTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..5064595af839280301279f9b4f7fb720f392db82
+--- /dev/null
++++ b/src/test/java/io/papermc/paper/command/brigadier/Brigadier264RegressionTest.java
+@@ -0,0 +1,283 @@
++package io.papermc.paper.command.brigadier;
++
++import com.mojang.brigadier.Command;
++import com.mojang.brigadier.CommandDispatcher;
++import com.mojang.brigadier.StringReader;
++import com.mojang.brigadier.arguments.ArgumentType;
++import com.mojang.brigadier.arguments.StringArgumentType;
++import com.mojang.brigadier.builder.LiteralArgumentBuilder;
++import com.mojang.brigadier.builder.RequiredArgumentBuilder;
++import com.mojang.brigadier.context.CommandContext;
++import com.mojang.brigadier.context.CommandContextBuilder;
++import com.mojang.brigadier.exceptions.CommandSyntaxException;
++import com.mojang.brigadier.suggestion.Suggestion;
++import com.mojang.brigadier.suggestion.SuggestionProvider;
++import com.mojang.brigadier.suggestion.Suggestions;
++import com.mojang.brigadier.suggestion.SuggestionsBuilder;
++import com.mojang.brigadier.tree.LiteralCommandNode;
++import com.mojang.brigadier.tree.RootCommandNode;
++import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
++import io.papermc.paper.command.brigadier.argument.CustomArgumentType;
++import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.concurrent.CompletableFuture;
++import java.util.stream.Stream;
++import net.minecraft.commands.CommandSource;
++import net.minecraft.commands.ParseBox;
++import net.minecraft.commands.ParseContext;
++import net.minecraft.commands.SuggestionBox;
++import net.minecraft.commands.arguments.EntityArgument;
++import net.minecraft.commands.arguments.ValidationWrapper;
++import net.minecraft.commands.suggestions.CustomSuggestion;
++import net.minecraft.commands.suggestions.SuggestionContext;
++import net.minecraft.core.HolderLookup;
++import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.commands.ExecuteCommand;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.server.permissions.PermissionSet;
++import net.minecraft.world.flag.FeatureFlags;
++import net.minecraft.world.phys.Vec2;
++import net.minecraft.world.phys.Vec3;
++import org.bukkit.command.CommandSender;
++import org.bukkit.support.environment.Normal;
++import org.junit.jupiter.api.Test;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertInstanceOf;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++
++@Normal
++public class Brigadier264RegressionTest {
++
++    private static net.minecraft.commands.Commands createCommands() {
++        return new net.minecraft.commands.Commands(ExecuteCommand::register);
++    }
++
++    private static CommandDispatcher<CommandSourceStack> createApiDispatcher(final net.minecraft.commands.Commands commands) {
++        return new CommandDispatcher<>(new ApiMirrorRootNode() {
++            @Override
++            public CommandDispatcher<net.minecraft.commands.CommandSourceStack> getDispatcher() {
++                return commands.upstreamDispatcher;
++            }
++        });
++    }
++
++    private static net.minecraft.commands.CommandSourceStack createConsoleSource() {
++        return new net.minecraft.commands.CommandSourceStack(
++            CommandSource.NULL,
++            Vec3.ZERO,
++            Vec2.ZERO,
++            null,
++            PermissionSet.ALL_PERMISSIONS,
++            (MinecraftServer) null,
++            (net.minecraft.world.entity.Entity) null
++        );
++    }
++
++    private static net.minecraft.commands.CommandSourceStack createPlayerSource() {
++        final CommandSource commandSource = mock(CommandSource.class);
++        final CommandSender playerSender = mock(CommandSender.class);
++        when(playerSender.hasPermission(any(String.class))).thenReturn(true);
++        when(commandSource.getBukkitSender(any())).thenReturn(playerSender);
++        return new net.minecraft.commands.CommandSourceStack(
++            commandSource,
++            Vec3.ZERO,
++            Vec2.ZERO,
++            null,
++            PermissionSet.ALL_PERMISSIONS,
++            null,
++            mock(ServerPlayer.class)
++        );
++    }
++
++    private static ParseContext createParseContext(final net.minecraft.commands.CommandSourceStack source) {
++        return new ParseContext.Simple(
++            PermissionSet.ALL_PERMISSIONS,
++            HolderLookup.Provider.create(Stream.empty()),
++            FeatureFlags.REGISTRY.allFlags(),
++            ValidationWrapper.Provider.LAZY,
++            source
++        );
++    }
++
++    @Test
++    public void testCustomArgumentTypeReceivesCommandSourceStack() {
++        final net.minecraft.commands.Commands commands = createCommands();
++        final CommandDispatcher<CommandSourceStack> apiDispatcher = createApiDispatcher(commands);
++        final List<Object> parseSources = new ArrayList<>();
++        final List<Object> convertSources = new ArrayList<>();
++
++        final CustomArgumentType<String, String> customArg = new CustomArgumentType<>() {
++            @Override
++            public String parse(final StringReader reader) throws CommandSyntaxException {
++                return reader.readUnquotedString();
++            }
++
++            @Override
++            public <S> String parse(final StringReader reader, final S source) throws CommandSyntaxException {
++                parseSources.add(source);
++                return this.parse(reader);
++            }
++
++            @Override
++            public ArgumentType<String> getNativeType() {
++                return StringArgumentType.word();
++            }
++        };
++
++        final CustomArgumentType.Converted<String, PlayerSelectorArgumentResolver> convertedArg = new CustomArgumentType.Converted<>() {
++            @Override
++            public String convert(final PlayerSelectorArgumentResolver nativeType) {
++                return "ok";
++            }
++
++            @Override
++            public <S> String convert(final PlayerSelectorArgumentResolver nativeType, final S source) {
++                convertSources.add(source);
++                return "ok";
++            }
++
++            @Override
++            public ArgumentType<PlayerSelectorArgumentResolver> getNativeType() {
++                return ArgumentTypes.player();
++            }
++        };
++
++        apiDispatcher.register(
++            Commands.literal("customcmd")
++                .then(Commands.argument("val", customArg).executes(ctx -> Command.SINGLE_SUCCESS))
++        );
++        apiDispatcher.register(
++            Commands.literal("convertedcmd")
++                .then(Commands.argument("target", convertedArg).executes(ctx -> Command.SINGLE_SUCCESS))
++        );
++
++        final net.minecraft.commands.CommandSourceStack console = createConsoleSource();
++        final net.minecraft.commands.CommandSourceStack player = createPlayerSource();
++
++        final List<net.minecraft.commands.CommandSourceStack> expectedSources = List.of(console, player, console, player);
++        final List<String> customInputs = List.of(
++            "customcmd hello",
++            "customcmd hello",
++            "execute as @e[limit=1] run customcmd hello",
++            "execute as @e[limit=1] run customcmd hello"
++        );
++        final List<String> convertedInputs = List.of(
++            "convertedcmd Steve",
++            "convertedcmd Steve",
++            "execute as @e[limit=1] run convertedcmd Steve",
++            "execute as @e[limit=1] run convertedcmd Steve"
++        );
++
++        for (int i = 0; i < expectedSources.size(); i++) {
++            final net.minecraft.commands.CommandSourceStack nmsSource = expectedSources.get(i);
++            final String customInput = customInputs.get(i);
++            final String convertedInput = convertedInputs.get(i);
++            final ParseBox.Result customResult = commands.parseBox().parse(customInput, createParseContext(nmsSource));
++            assertTrue(customResult.parseResults.getExceptions().isEmpty(), () -> "Unexpected errors for: " + customInput + ": " + customResult.parseResults.getExceptions());
++
++            final ParseBox.Result convertedResult = commands.parseBox().parse(convertedInput, createParseContext(nmsSource));
++            assertTrue(convertedResult.parseResults.getExceptions().isEmpty(), () -> "Unexpected errors for: " + convertedInput + ": " + convertedResult.parseResults.getExceptions());
++        }
++
++        final SuggestionContext suggestionContext = CommandSourceStackSuggestionContext.from(player.getBukkitSender(), player);
++        final SuggestionBox.Result suggestionCustomResult = commands.suggestionBox().parse("customcmd hello", suggestionContext);
++        assertTrue(suggestionCustomResult.parseResults().getExceptions().isEmpty(), () -> "Unexpected suggestion errors: " + suggestionCustomResult.parseResults().getExceptions());
++        final SuggestionBox.Result suggestionConvertedResult = commands.suggestionBox().parse("convertedcmd Steve", suggestionContext);
++        assertTrue(suggestionConvertedResult.parseResults().getExceptions().isEmpty(), () -> "Unexpected suggestion errors: " + suggestionConvertedResult.parseResults().getExceptions());
++
++        final List<net.minecraft.commands.CommandSourceStack> allExpectedSources = new ArrayList<>(expectedSources);
++        allExpectedSources.add(player);
++
++        assertEquals(allExpectedSources.size(), parseSources.size());
++        assertEquals(allExpectedSources.size(), convertSources.size());
++        for (int i = 0; i < allExpectedSources.size(); i++) {
++            assertInstanceOf(CommandSourceStack.class, parseSources.get(i));
++            assertSame(allExpectedSources.get(i), parseSources.get(i));
++            assertInstanceOf(CommandSourceStack.class, convertSources.get(i));
++            assertSame(allExpectedSources.get(i), convertSources.get(i));
++        }
++    }
++
++    @Test
++    @SuppressWarnings({"unchecked", "rawtypes"})
++    public void testNativeArgumentListSuggestionsWithCommandSourceStack() {
++        final MinecraftServer server = mock(MinecraftServer.class);
++        when(server.getPlayerNames()).thenReturn(new String[]{"Steve"});
++        final CommandSource commandSource = mock(CommandSource.class);
++        when(commandSource.getBukkitSender(any())).thenReturn(mock(CommandSender.class));
++        final net.minecraft.commands.CommandSourceStack nmsSource = new net.minecraft.commands.CommandSourceStack(
++            commandSource,
++            Vec3.ZERO,
++            Vec2.ZERO,
++            null,
++            PermissionSet.ALL_PERMISSIONS,
++            server,
++            null
++        );
++
++        final CommandContext<net.minecraft.commands.CommandSourceStack> context = new CommandContextBuilder<>(
++            new CommandDispatcher<net.minecraft.commands.CommandSourceStack>(),
++            nmsSource,
++            new RootCommandNode<>(),
++            0
++        ).build("cmd ");
++
++        final List<String> expectedSuggestions = List.of("@a", "@e", "@n", "@p", "@r", "@s", "Steve");
++
++        final Suggestions apiSuggestions = ArgumentTypes.player().listSuggestions(context, new SuggestionsBuilder("cmd ", 4)).join();
++        assertEquals(expectedSuggestions, apiSuggestions.getList().stream().map(Suggestion::getText).toList());
++
++        final Suggestions nmsSuggestions = EntityArgument.player().listSuggestions(context, new SuggestionsBuilder("cmd ", 4)).join();
++        assertEquals(expectedSuggestions, nmsSuggestions.getList().stream().map(Suggestion::getText).toList());
++
++        final SuggestionContext suggestionContext = CommandSourceStackSuggestionContext.from(commandSource.getBukkitSender(nmsSource), nmsSource);
++        final CommandContext<SuggestionContext> suggestionCmdContext = new CommandContextBuilder<>(
++            new CommandDispatcher<SuggestionContext>(),
++            suggestionContext,
++            new RootCommandNode<>(),
++            0
++        ).build("cmd ");
++        final SuggestionProvider<SuggestionContext> wrapped = CustomSuggestion.castOrThrow(
++            (ctx, builder) -> ArgumentTypes.player().listSuggestions(ctx, builder)
++        );
++        final CompletableFuture<Suggestions> wrappedFuture;
++        try {
++            wrappedFuture = wrapped.getSuggestions(suggestionCmdContext, new SuggestionsBuilder("cmd ", 4));
++        } catch (final CommandSyntaxException e) {
++            throw new AssertionError(e);
++        }
++        assertEquals(expectedSuggestions, wrappedFuture.join().getList().stream().map(Suggestion::getText).toList());
++    }
++
++    @Test
++    public void testRawNodePredicatesDoNotThrowInCommandBoxOrPacketSerialization() {
++        final RootCommandNode<SuggestionContext> root = new RootCommandNode<>();
++        final LiteralCommandNode<SuggestionContext> trueNode = LiteralArgumentBuilder.<SuggestionContext>literal("rawtrue")
++            .requires(ctx -> true)
++            .build();
++        final LiteralCommandNode<SuggestionContext> falseNode = LiteralArgumentBuilder.<SuggestionContext>literal("rawfalse")
++            .requires(ctx -> false)
++            .build();
++        final LiteralCommandNode<SuggestionContext> typedNode = LiteralArgumentBuilder.<SuggestionContext>literal("rawtyped")
++            .requires(ctx -> ctx.onlinePlayerNames().isEmpty())
++            .then(RequiredArgumentBuilder.argument("name", StringArgumentType.word()))
++            .build();
++
++        root.addChild(trueNode);
++        root.addChild(falseNode);
++        root.addChild(typedNode);
++
++        assertFalse(SuggestionBox.COMMAND_NODE_INSPECTOR.isRestricted(trueNode));
++        assertFalse(SuggestionBox.COMMAND_NODE_INSPECTOR.isRestricted(falseNode));
++        assertFalse(SuggestionBox.COMMAND_NODE_INSPECTOR.isRestricted(typedNode));
++        new ClientboundCommandsPacket(root, SuggestionBox.COMMAND_NODE_INSPECTOR);
++    }
++}

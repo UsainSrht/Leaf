@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UsainSrht <usainsrht@gmail.com>
+Date: Sat, 19 Dec 2026 19:48:42 +0300
+Subject: [PATCH] Fix Paper 26.4 Brigadier regressions (Paper#14622,
+ Paper#14610, Paper#14549)
+
+
+diff --git a/net/minecraft/commands/CommandBox.java b/net/minecraft/commands/CommandBox.java
+index 64c9a381f0779467b14247e7878861a8406ef5e3..8cf12320be5a98f59d98abf0635306ac70f6907d 100644
+--- a/net/minecraft/commands/CommandBox.java
++++ b/net/minecraft/commands/CommandBox.java
+@@ -60,9 +60,14 @@ public class CommandBox<C extends ParseContext> {
+             } else if (requirement instanceof final LegacyCommandSourceStackBasedRequirement legacyCommandSourceStackBasedRequirement) {
+                 return legacyCommandSourceStackBasedRequirement.test(context);
+                 // Paper end - brigadier API - support legacy command source stack based requirements
++            // Leaf start - Paper#14549 - allow raw predicates from AsyncPlayerSendCommandsEvent
+             } else {
+-                throw new UnsupportedOperationException("Unsupported predicate: " + requirement + ", use PermissionProviderCheck instead");
++                // Raw Brigadier nodes injected via AsyncPlayerSendCommandsEvent bypass SuggestionNodeConverter;
++                // their predicate's expected source type is unknown (may be SuggestionContext, CommandSourceStack, or ignored),
++                // so treat them as usable here rather than throwing UnsupportedOperationException or ClassCastException.
++                return true;
+             }
++            // Leaf end - Paper#14549 - allow raw predicates from AsyncPlayerSendCommandsEvent
+         }
+     }
+ 
+@@ -104,6 +109,12 @@ public class CommandBox<C extends ParseContext> {
+         return CONTEXT.get();
+     }
+ 
++    // Leaf start - Paper#14622 / Paper#14610 - safely inspect bound parse context
++    public static @Nullable ParseContext grabParseContextOrNull() {
++        return CONTEXT.isBound() ? CONTEXT.get() : null;
++    }
++    // Leaf end - Paper#14622 / Paper#14610 - safely inspect bound parse context
++
+     protected ParseResults<C> parseWithContext(final String commandString, final C context) {
+         return runWithParseContext(() -> this.dispatcher.parse(commandString, context), context);
+     }
+diff --git a/net/minecraft/commands/arguments/SerializableArgument.java b/net/minecraft/commands/arguments/SerializableArgument.java
+index 33ca83bc90bfcc8fb6510be3e16dc90fd28d5b9e..c8f08a9d5703188f659ed8a899d67ec38f968f23 100644
+--- a/net/minecraft/commands/arguments/SerializableArgument.java
++++ b/net/minecraft/commands/arguments/SerializableArgument.java
+@@ -69,6 +69,18 @@ public interface SerializableArgument<T> {
+                 } catch (CommandSyntaxException e) {
+                     return Suggestions.empty();
+                 }
++            // Leaf start - Paper#14610 - convert CommandSourceStack to SuggestionContext
++            } else if (context.getSource() instanceof net.minecraft.commands.CommandSourceStack commandSourceStack) {
++                final SuggestionContext suggestionContext = CommandBox.grabParseContextOrNull() instanceof SuggestionContext current
++                    && current.legacyCommandSourceStack() == commandSourceStack
++                    ? current
++                    : io.papermc.paper.command.brigadier.CommandSourceStackSuggestionContext.from(commandSourceStack.getBukkitSender(), commandSourceStack);
++                try {
++                    return this.argument().listSuggestions(((CommandContext) context).copyFor(suggestionContext), builder);
++                } catch (CommandSyntaxException e) {
++                    return Suggestions.empty();
++                }
++            // Leaf end - Paper#14610 - convert CommandSourceStack to SuggestionContext
+             } else {
+                 throw new UnsupportedOperationException("Invalid context: " + context.getSource());
+             }
+@@ -114,6 +126,14 @@ public interface SerializableArgument<T> {
+         public <S> T parse(final StringReader reader, final S source) throws CommandSyntaxException {
+             if (source instanceof ParseContext parseContext) {
+                 return this.argument.parse(reader, parseContext);
++            // Leaf start - Paper#14622 - convert CommandSourceStack to ParseContext
++            } else if (source instanceof net.minecraft.commands.CommandSourceStack commandSourceStack) {
++                final ParseContext current = CommandBox.grabParseContextOrNull();
++                final ParseContext parseContext = current != null && current.legacyCommandSourceStack() == commandSourceStack
++                    ? current
++                    : ParseContext.of(commandSourceStack);
++                return this.argument.parse(reader, parseContext);
++            // Leaf end - Paper#14622 - convert CommandSourceStack to ParseContext
+             } else {
+                 throw new UnsupportedOperationException("Invalid context: " + source);
+             }
