@@ -38,10 +38,10 @@ index a1b0168077b83575f16dd377da2e1ba520d3bd19..4dbd9c425e670e6ff31d70803ba35f8a
              if (mob.getLastHurtByMob() instanceof ServerPlayer player) {
                  DamageSource damageSource = mob.getLastDamageSource() == null ? level.damageSources().playerAttack(player) : mob.getLastDamageSource();
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 49ab76568db79f39d95a7fb1385de7c598af7984..4804455ece529bb8e1d452f1928c343f7e3f391f 100644
+index 606bea1fbed559df7d7fb449615ab0fd5dfe5cf6..a5ebef0ae8dc32b59b7e18befbca5f8149c02435 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -89,7 +89,19 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -88,7 +88,19 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      private final ServerLevel level; // CraftBukkit - type
      private @Nullable Supplier<FullChunkStatus> fullStatus;
      private LevelChunk.@Nullable PostLoadProcessor postLoad;
@@ -62,16 +62,16 @@ index 49ab76568db79f39d95a7fb1385de7c598af7984..4804455ece529bb8e1d452f1928c343f
      private final LevelChunkTicks<Block> blockTicks;
      private final LevelChunkTicks<Fluid> fluidTicks;
      private LevelChunk.UnsavedListener unsavedListener = chunkPos -> {};
-@@ -168,7 +180,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -167,7 +179,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      ) {
          super(pos, upgradeData, level, PalettedContainerFactory.create(net.minecraft.server.MinecraftServer.getServer().registryAccess()), inhabitedTime, sections, blendingData); // Paper - Anti-Xray - The world isn't ready yet, use server singleton for registry
          this.level = (ServerLevel) level; // CraftBukkit - type
 -        this.gameEventListenerRegistrySections = new Int2ObjectOpenHashMap<>();
 +        this.gameEventListenerRegistrySections = new GameEventListenerRegistry[getGameEventSectionLength(this.getSectionsCount())]; // Leaf - petal - reduce work done by game event system
  
-         for (Heightmap.Types type : Heightmap.Types.values()) {
-             if (ChunkStatus.FULL.heightmapsAfter().contains(type)) {
-@@ -279,10 +291,27 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+         for (Heightmap.Types type : ChunkStatus.FULL.heightmapsAfter()) {
+             this.heightmaps.put(type, new Heightmap(this, type));
+@@ -274,10 +286,27 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
      @Override
      public GameEventListenerRegistry getListenerRegistry(final int section) {
@@ -103,7 +103,7 @@ index 49ab76568db79f39d95a7fb1385de7c598af7984..4804455ece529bb8e1d452f1928c343f
      }
  
      // Paper start - Perf: Reduce instructions and provide final method
-@@ -614,7 +643,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -609,7 +638,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      }
  
      private void removeGameEventListenerRegistry(final int sectionY) {

@@ -7,10 +7,10 @@ Original license: MIT
 Original project: https://github.com/KeYiMC/KeYi
 
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index 89a68b3da50587707b8190c336c0d968970d87b9..6c8f1e716cc1ed7c1fd1552eb7bed16e6ec4743e 100644
+index a758a73d19db94261dc016202bd8dff8d774ec5a..8bdbb2593e1556d4a790eb80d4c512c024adaef4 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
-@@ -284,7 +284,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -288,7 +288,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
          ItemStack thisItemStack = this.getItem();
          ItemStack otherItemStack = other.getItem();
          if (Objects.equals(this.target, other.target) && areMergable(thisItemStack, otherItemStack)) {

@@ -721,7 +721,7 @@ index 4cbebc8ac8ff1c10535ddf27a73bcaefe87104e7..e4fee95ae8d9f2aaeb4522dd21e70f47
          // Paper start - extra debug info
          if (entity.valid) {
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 095d83ead9d702ddd7579086f1c1a5644dcf4fc7..0de096150feb2ae392ff505180f08c5df6fdd934 100644
+index 6aea11a3264ca25b2cbc1e70ecb6cde6725f4f45..2d4747993c513507b63c2540f151f095714421eb 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -487,6 +487,8 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
@@ -1658,10 +1658,10 @@ index e17b274f6387dcf7b594ab776b8041a28dd9c34c..9df3ae0881b4c422d638c8b26909de1b
      // CraftBukkit end
  }
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 44cf49465b90a24d25824fb09bcf56106b07387e..e92919704168a81a99873a74d7099044eeac4611 100644
+index 2b6fbe5b5dfbfa70cef1b656aa9a2047248dc925..4bbc86fc9ce572ca4887522296ff224883d4aac0 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -398,6 +398,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -393,6 +393,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
      @Override
      public @Nullable BlockState setBlockState(final BlockPos pos, final BlockState state, final @Block.UpdateFlags int flags) {

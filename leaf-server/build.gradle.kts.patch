@@ -14,7 +14,7 @@
 +val leafMavenPublicUrl = "https://maven.leafmc.one/snapshots/" // Leaf - project setup - Add publish repo
  
  dependencies {
-     mache("io.papermc:mache:26.4+build.1")
+     mache("io.papermc:mache:26.4.1+build.1")
 -    paperclip("io.papermc:paperclip:3.0.4")
 +    // Leaf - Use leafclip - paperclip is included in QuantumLeaper
  }
@@ -272,7 +272,7 @@
  
      doFirst {
          workingDir.mkdirs()
-@@ -308,6 +_,14 @@
+@@ -309,6 +_,14 @@
      mainClass.set(null as String?)
  }
  
@@ -287,7 +287,7 @@
  fill {
      project("paper")
      versionFamily(paperweight.minecraftVersion.map { it.split(".", "-").takeWhile { part -> part.toIntOrNull() != null }.take(2).joinToString(".") })
-@@ -318,9 +_,52 @@
+@@ -319,9 +_,52 @@
  
          downloads {
              register("server:default") {

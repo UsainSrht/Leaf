@@ -546,7 +546,7 @@ index e231f11e8ef01a66e3d33d6745a5475a965f086b..4eac753ec141e477fe6c423018c89e20
      }
  }
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index f43bdb1fd64bed04aee7234233238cc93e74bade..bc4f16b7a44b062aaa4dc456766445c1ac065dfe 100644
+index b35b780185ce3e8b35eb2dea0d831f3ce5437d3a..b6af7ed2aa3de0c1861e985d7945eed9c1acfae1 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
 @@ -59,11 +59,12 @@ public class ServerEntity {
@@ -782,7 +782,7 @@ index f43bdb1fd64bed04aee7234233238cc93e74bade..bc4f16b7a44b062aaa4dc456766445c1
                          new ClientboundMoveMinecartPacket(
                              this.entity.getId(),
                              List.of(
-@@ -507,6 +517,7 @@ public class ServerEntity {
+@@ -517,6 +527,7 @@ public class ServerEntity {
          return Mth.unpackDegrees(this.lastSentYHeadRot);
      }
  
@@ -790,7 +790,7 @@ index f43bdb1fd64bed04aee7234233238cc93e74bade..bc4f16b7a44b062aaa4dc456766445c1
      private void sendDirtyEntityData() {
          SynchedEntityData entityData = this.entity.getEntityData();
          List<SynchedEntityData.DataValue<?>> packedValues = entityData.packDirty();
-@@ -514,10 +525,12 @@ public class ServerEntity {
+@@ -524,10 +535,12 @@ public class ServerEntity {
              this.trackedDataValues = entityData.getNonDefaultValues();
              this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), packedValues));
          }
@@ -803,7 +803,7 @@ index f43bdb1fd64bed04aee7234233238cc93e74bade..bc4f16b7a44b062aaa4dc456766445c1
                  // CraftBukkit start - Send scaled max health
                  if (this.entity instanceof ServerPlayer serverPlayer) {
                      serverPlayer.getBukkitEntity().injectScaledMaxHealth(attributes, false);
-@@ -530,6 +543,205 @@ public class ServerEntity {
+@@ -540,6 +553,205 @@ public class ServerEntity {
          }
      }
  

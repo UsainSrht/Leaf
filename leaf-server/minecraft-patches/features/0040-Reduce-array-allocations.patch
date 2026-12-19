@@ -124,10 +124,10 @@ index 1c55df5ff8056113f0e139134c2e4633c8ea4eda..5389a5c44f9f9d6d0f1641511b505752
      private static final Codec<Object> ARG_CODEC = Codec.either(PRIMITIVE_ARG_CODEC, ComponentSerialization.CODEC)
          .xmap(
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index f3154bc448a990bbb18b2f58144d639a21678e1f..4b3a9e5fe9d465be73cd2379f7655093d21c3476 100644
+index 204fc632f0759864564a3c8515f9a92333c6d005..d245a6438e4e29f0effee001ddf67e9f9cb626b3 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -446,7 +446,7 @@ public class ServerEntity {
+@@ -456,7 +456,7 @@ public class ServerEntity {
          if (this.entity instanceof LivingEntity livingEntity) {
              List<Pair<EquipmentSlot, ItemStack>> slots = new ArrayList<>();
  
@@ -150,7 +150,7 @@ index 517480f195ff1e3a931af157cd64ebbdee6614cb..07236c200d90d8f40526bbcf2b513d75
          return ret;
      }
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 7803e9ad7a4edbb369c6734c75144314a0caedb3..4116450ac7be5fecf584cfe0bc8cb85883b27386 100644
+index 98c265120df023ff070154755999c87a55eeeed7..f5e4d543ab3e161484cc4aa56e56106db18c4a35 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -1294,7 +1294,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
@@ -163,10 +163,10 @@ index 7803e9ad7a4edbb369c6734c75144314a0caedb3..4116450ac7be5fecf584cfe0bc8cb858
                      this.getInventory().equipment.set(value, net.minecraft.world.item.ItemStack.EMPTY);
                  }
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 5282431ebb790eeb268549e0b47f3e17edbd4f07..b61c7f61c012ec4dbe4074c3b7bc410a75e5f3ab 100644
+index 28c891ef39fc5dc1febc63cd434e90c1ee47d993..0ace323714b12dc621db43c9623f3706ef1b89cc 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -3096,7 +3096,7 @@ public class ServerGamePacketListenerImpl
+@@ -3093,7 +3093,7 @@ public class ServerGamePacketListenerImpl
                              // SPIGOT-7136 - Allays
                              if (target instanceof net.minecraft.world.entity.animal.allay.Allay || target instanceof net.minecraft.world.entity.animal.equine.AbstractHorse) { // Paper - Fix horse armor desync
                                  ServerGamePacketListenerImpl.this.send(new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(

@@ -23,10 +23,10 @@ track:
 // SYNC SOURCE END
 
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 85c5a581a1d92d2c405b0567334a6438ecfe97f3..02c8956bc8af6100e37947e0977b07877905ccb5 100644
+index 8dbe0dd20eab50d2a62dc7e9bfae383f61584ac6..55139c71f70e07be6e4809cd92c4125b66c5280c 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -425,10 +425,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -420,10 +420,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          // Leaf end - optimize random tick
  
          Block newBlock = state.getBlock();

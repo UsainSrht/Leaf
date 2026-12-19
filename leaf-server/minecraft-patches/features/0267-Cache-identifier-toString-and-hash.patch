@@ -8,7 +8,7 @@ Use lazy cache here to prevent cache inconsistency caused by
 operations that don't use the constructor, e.g., Gson serialization or Reflection.
 
 diff --git a/net/minecraft/resources/Identifier.java b/net/minecraft/resources/Identifier.java
-index f961326218d56f1455df8d3b7b6079e2126fb8ed..79c3c65b97d0e0b0234e467625f92ccdd31fb7fe 100644
+index 1fc3bc4bd98d297bac53866eac164fb6a1ed9227..0ca7c15e0cc6e1030aa5666fd73dd61cdc15df48 100644
 --- a/net/minecraft/resources/Identifier.java
 +++ b/net/minecraft/resources/Identifier.java
 @@ -26,6 +26,10 @@ public final class Identifier implements Comparable<Identifier>, ca.spottedleaf.
@@ -22,7 +22,7 @@ index f961326218d56f1455df8d3b7b6079e2126fb8ed..79c3c65b97d0e0b0234e467625f92ccd
  
      // Paper start - optimise TypedInstance
      private static final com.google.common.collect.Interner<Identifier> IDENTIFIER_INTERNER = com.google.common.collect.Interners.newWeakInterner();
-@@ -144,7 +148,14 @@ public final class Identifier implements Comparable<Identifier>, ca.spottedleaf.
+@@ -148,7 +152,14 @@ public final class Identifier implements Comparable<Identifier>, ca.spottedleaf.
  
      @Override
      public String toString() {
@@ -38,7 +38,7 @@ index f961326218d56f1455df8d3b7b6079e2126fb8ed..79c3c65b97d0e0b0234e467625f92ccd
      }
  
      @Override
-@@ -154,7 +165,14 @@ public final class Identifier implements Comparable<Identifier>, ca.spottedleaf.
+@@ -158,7 +169,14 @@ public final class Identifier implements Comparable<Identifier>, ca.spottedleaf.
  
      @Override
      public int hashCode() {

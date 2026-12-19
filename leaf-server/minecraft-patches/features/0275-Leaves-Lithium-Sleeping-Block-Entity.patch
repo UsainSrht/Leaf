@@ -269,7 +269,7 @@ index 191d7392e41a92fdbdf0d68532ed0d4d11af39bb..acbbc2935cbfe74448980835e2a1a6d9
      public boolean needsSync;
      public boolean syncPosition;
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index de3a986a071db5a006fafc78c4b0696e21426236..63693e6b9185696862be3c551a46ac1ec3adaeef 100644
+index 7cd9a048e5ed7d9ad4ef679d781f21ca1e108d29..6451eee7c34fd715d4118da4710eda1adf1a2709 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
 @@ -37,7 +37,7 @@ import net.minecraft.world.level.storage.ValueOutput;
@@ -281,7 +281,7 @@ index de3a986a071db5a006fafc78c4b0696e21426236..63693e6b9185696862be3c551a46ac1e
      private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
      private static final float FLOAT_HEIGHT = 0.1F;
      public static final float EYE_HEIGHT = 0.2125F;
-@@ -538,6 +538,25 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -542,6 +542,25 @@ public class ItemEntity extends Entity implements TraceableEntity {
      }
  
      public void setItem(final ItemStack itemStack) {
@@ -307,7 +307,7 @@ index de3a986a071db5a006fafc78c4b0696e21426236..63693e6b9185696862be3c551a46ac1e
          this.getEntityData().set(DATA_ITEM, itemStack);
          this.despawnRate = this.level().paperConfig().entities.spawning.altItemDespawnRate.enabled ? this.level().paperConfig().entities.spawning.altItemDespawnRate.items.getOrDefault(itemStack.getItem(), this.level().paperConfig().entities.spawning.itemDespawnRate) : this.level().paperConfig().entities.spawning.itemDespawnRate; // Paper - Alternative item-despawn-rate
          // Purpur start - Item entity immunities
-@@ -616,4 +635,76 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -620,4 +639,76 @@ public class ItemEntity extends Entity implements TraceableEntity {
      public MoveSimulationType getMoveSimulationType() {
          return MoveSimulationType.SERVER_AND_CLIENT;
      }
@@ -2456,10 +2456,10 @@ index da0414ba3e1539a3cd7cbe31412ae788188a1848..b33b8880198e818f0582099931102457
      }
  
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 0804ef3d466ca01d89b21aefb055b44df298685d..eacfd9f01aaa8020fc9df3ef81770e9703a32155 100644
+index 737eb1e1c7072cca958f20410dbd218eac74edab..ff02a74e451e7c89be7d093fe50a0c6e12da89f0 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -977,10 +977,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -972,10 +972,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              this.tickersInLevel.compute(blockEntity.getBlockPos(), (blockPos, existingTicker) -> {
                  TickingBlockEntity actualTicker = this.createTicker(blockEntity, ticker);
                  if (existingTicker != null) {
@@ -2472,7 +2472,7 @@ index 0804ef3d466ca01d89b21aefb055b44df298685d..eacfd9f01aaa8020fc9df3ef81770e97
                      this.level.addBlockEntityTicker(result);
                      return result;
                  } else {
-@@ -1079,8 +1081,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -1074,8 +1076,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          void run(LevelChunk levelChunk);
      }
  
@@ -2483,7 +2483,7 @@ index 0804ef3d466ca01d89b21aefb055b44df298685d..eacfd9f01aaa8020fc9df3ef81770e97
          private BlockPos cachedPos; // Leaf - Cache tile entity position
          private @Nullable BlockEntity blockEntityReference = null; // Leaf - Improve BlockEntity ticking isRemoved check
  
-@@ -1094,7 +1096,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -1089,7 +1091,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              // Leaf end - Improve BlockEntity ticking isRemoved check
          }
  

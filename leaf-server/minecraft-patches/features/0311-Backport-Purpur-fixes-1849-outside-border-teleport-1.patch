@@ -1,0 +1,134 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: UsainSrht <usainsrht@gmail.com>
+Date: Sat, 19 Dec 2026 22:19:36 +0300
+Subject: [PATCH] Backport Purpur fixes: #1849 (outside border teleport), #1850
+ (daylight clock sync), #1854 (instant leaves decay)
+
+
+diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
+index 49334a49f9fb5b116ad592fdb38a5445d2e25714..9b21a4bd6ea18cc6f1fc4a14ed3ff88bce03feff 100644
+--- a/net/minecraft/server/level/ServerPlayer.java
++++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -3468,20 +3468,22 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+             this.closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.TELEPORT);
+         }
+ 
+-        ServerLevel toLevel = ((org.bukkit.craftbukkit.CraftWorld) to.getWorld()).getHandle();
+-        if (this.level() == toLevel) {
+-            this.connection.internalTeleport(to);
+-        } else {
+-            this.teleport(new TeleportTransition(
+-                toLevel,
+-                org.bukkit.craftbukkit.util.CraftLocation.toVec3(to),
+-                Vec3.ZERO,
+-                to.getYaw(),
+-                to.getPitch(),
+-                net.minecraft.world.entity.Relative.ALL,
+-                TeleportTransition.DO_NOTHING
+-            ).withCause(org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.UNKNOWN));
+-        }
++        ServerLevel toLevel = to.getWorld() != null ? ((org.bukkit.craftbukkit.CraftWorld) to.getWorld()).getHandle() : (ServerLevel) this.level();
++        toLevel.getChunkSource().addTicketWithRadius(
++            net.minecraft.server.level.TicketType.POST_TELEPORT,
++            new net.minecraft.world.level.ChunkPos(net.minecraft.util.Mth.floor(to.getX()) >> 4, net.minecraft.util.Mth.floor(to.getZ()) >> 4),
++            1
++        );
++
++        this.teleport(new TeleportTransition(
++            toLevel,
++            org.bukkit.craftbukkit.util.CraftLocation.toVec3(to),
++            Vec3.ZERO,
++            to.getYaw(),
++            to.getPitch(),
++            java.util.Collections.emptySet(),
++            TeleportTransition.DO_NOTHING
++        ).withCause(org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN));
+     }
+     // Purpur end - Add option to teleport to spawn if outside world border
+ 
+diff --git a/net/minecraft/world/clock/ServerClockManager.java b/net/minecraft/world/clock/ServerClockManager.java
+index 4d1e7c17b5da6d7a615cce41af3923246327b759..a10e2f2486eb74adff78445464c734524ff54f20 100644
+--- a/net/minecraft/world/clock/ServerClockManager.java
++++ b/net/minecraft/world/clock/ServerClockManager.java
+@@ -78,7 +78,11 @@ public class ServerClockManager extends SavedData implements ClockManager {
+                 clockInstance.rate *= incrementTicks;
+                 clockInstance.tick();
+                 clockInstance.rate = rate;
+-                if (incrementTicks != 1.0F) this.broadcastUpdates(worldClockHolder, clockInstance); // Leaf - Fix Pufferfish and Purpur patches - Don't spam time packets with default config
++                // Clients run the clock at rate * speed on their own, they only need to know when the speed changes
++                if (clockInstance.daylightCycleSpeed != incrementTicks) {
++                    clockInstance.daylightCycleSpeed = incrementTicks;
++                    this.broadcastUpdates(worldClockHolder, clockInstance);
++                }
+             }));
+             // Purpur end - Configurable daylight cycle
+             this.setDirty();
+@@ -199,7 +203,7 @@ public class ServerClockManager extends SavedData implements ClockManager {
+     ) {
+         if (player != null && player.level().dimensionType().defaultClock().filter(clock::equals).isPresent()) {
+             final boolean paused = !player.relativeTime || instance.paused || !this.advanceTime();
+-            return new ClockNetworkState(player.getPlayerTime(), instance.partialTick, paused ? 0.0F : instance.rate);
++            return new ClockNetworkState(player.getPlayerTime(), instance.partialTick, paused ? 0.0F : instance.rate * instance.daylightCycleSpeed); // Purpur - Configurable daylight cycle
+         }
+         return instance.packNetworkState(this.advanceTime());
+     }
+@@ -231,6 +235,7 @@ public class ServerClockManager extends SavedData implements ClockManager {
+         private float partialTick;
+         private float rate = 1.0F;
+         private boolean paused;
++        private float daylightCycleSpeed = 1.0F; // Purpur - Configurable daylight cycle
+ 
+         public void loadFrom(final ClockState state) {
+             this.totalTicks = state.totalTicks();
+@@ -274,7 +279,7 @@ public class ServerClockManager extends SavedData implements ClockManager {
+ 
+         public ClockNetworkState packNetworkState(final boolean advanceTime) { // Paper - per-world time
+             boolean paused = this.paused || !advanceTime;
+-            return new ClockNetworkState(this.totalTicks, this.partialTick, paused ? 0.0F : this.rate);
++            return new ClockNetworkState(this.totalTicks, this.partialTick, paused ? 0.0F : this.rate * this.daylightCycleSpeed); // Purpur - Configurable daylight cycle
+         }
+     }
+ }
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 3a686df18b1952b47632de446ac7aa85f248e456..bda740c859244d9b50a08628a3bf6de735112d61 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -471,7 +471,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+                     if (damagePerBlock > 0.0) {
+                         // Purpur start - Add option to teleport to spawn if outside world border
+                         if (this.level().purpurConfig.teleportIfOutsideBorder && this instanceof ServerPlayer serverPlayer) {
+-                            serverPlayer.teleport(org.bukkit.craftbukkit.util.CraftLocation.toBukkit(this.level().getLevelData().getRespawnData().pos(), this.level()));
++                            ServerLevel respawnLevel = serverPlayer.level().getServer().findRespawnDimension();
++                            net.minecraft.world.level.storage.LevelData.RespawnData respawnData = respawnLevel.getRespawnData();
++                            Vec3 spawnPos = Vec3.atBottomCenterOf(serverPlayer.adjustSpawnLocation(respawnLevel, respawnData.pos()));
++                            serverPlayer.teleport(new org.bukkit.Location(respawnLevel.getWorld(), spawnPos.x, spawnPos.y, spawnPos.z, respawnData.yaw(), respawnData.pitch()));
+                             return;
+                         }
+                         // Purpur end - Add option to teleport to spawn if outside world border
+diff --git a/net/minecraft/world/level/block/LeavesBlock.java b/net/minecraft/world/level/block/LeavesBlock.java
+index b65eeb7dc73439526159b587a2a72b9a811fc3de..609067209842bf56f95f18dc86d8f6adbd56ae2b 100644
+--- a/net/minecraft/world/level/block/LeavesBlock.java
++++ b/net/minecraft/world/level/block/LeavesBlock.java
+@@ -64,10 +64,10 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
+     @Override
+     protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+         // Purpur start - Instant leaves decay
+-        if (!level.purpurConfig.leavesInstantDecay) checkDecay(state, level, pos, random);
++        if (!level.purpurConfig.leavesInstantDecay) checkDecay(state, level, pos);
+     }
+ 
+-    private void checkDecay(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
++    private void checkDecay(final BlockState state, final ServerLevel level, final BlockPos pos) {
+         // Purpur end - Instant leaves decay
+         if (this.decaying(state)) {
+             // CraftBukkit start
+@@ -92,8 +92,8 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
+         BlockState newState = updateDistance(state, level, pos);
+         if (newState != state) {
+             level.setBlockAndUpdate(pos, newState);
+-            if (level.purpurConfig.leavesInstantDecay) checkDecay(state, level, pos, random); // Purpur - Instant leaves decay
+         }
++        if (level.purpurConfig.leavesInstantDecay) checkDecay(newState, level, pos); // Purpur - Instant leaves decay
+     }
+ 
+     @Override

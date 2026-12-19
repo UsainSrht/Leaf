@@ -5,10 +5,10 @@ Subject: [PATCH] optimize LevelChunk#getBlockStateFinal
 
 
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 02c8956bc8af6100e37947e0977b07877905ccb5..475ef8659a24bfa138f183a23d88afb2124c5c85 100644
+index 55139c71f70e07be6e4809cd92c4125b66c5280c..d350582203f95c5d6853a7763435a7fb97c72aeb 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -327,12 +327,18 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -322,12 +322,18 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
      public BlockState getBlockStateFinal(final int x, final int y, final int z) {
          // Copied and modified from below

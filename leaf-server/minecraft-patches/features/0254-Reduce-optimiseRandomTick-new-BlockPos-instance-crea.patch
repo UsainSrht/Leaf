@@ -74,13 +74,13 @@ index e37d0ea83d702c37b150cc6ad5125cf599788d79..2751e9f40b6a34c9a70be0135ca5816f
                          SculkSpreader.ChargeCursor existing = mergeableCursors.get(pos);
                          if (existing == null) {
 diff --git a/net/minecraft/world/level/block/TurtleEggBlock.java b/net/minecraft/world/level/block/TurtleEggBlock.java
-index 08c8ffddee344e10e697986f8fa09787bd2d71de..8079933ee0fec8dc435715b71ff2e6fa512d688d 100644
+index d4270ef0e203983a15de7ed7ad63af31d0c509d1..2f1b04bd326a3377fe473fdfe6330f45237b76a0 100644
 --- a/net/minecraft/world/level/block/TurtleEggBlock.java
 +++ b/net/minecraft/world/level/block/TurtleEggBlock.java
-@@ -131,7 +131,7 @@ public class TurtleEggBlock extends Block {
+@@ -132,7 +132,7 @@ public class TurtleEggBlock extends Block {
                      Turtle turtle = EntityTypes.TURTLE.create(level, EntitySpawnReason.BREEDING);
                      if (turtle != null) {
-                         turtle.setAge(-24000);
+                         turtle.setAge(AgeableMob.BABY_START_AGE);
 -                        turtle.setHomePos(pos);
 +                        turtle.setHomePos(pos.immutable()); // Leaf - Reduce optimiseRandomTick new BlockPos instance create - immutable
                          turtle.snapTo(pos.getX() + 0.3 + i * 0.2, pos.getY(), pos.getZ() + 0.3, 0.0F, 0.0F);

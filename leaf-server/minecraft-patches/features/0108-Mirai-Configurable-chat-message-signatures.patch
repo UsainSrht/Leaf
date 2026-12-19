@@ -101,10 +101,10 @@ index 22b633575782d3a98a9a3bbf03bd5adae7a2c376..d218dfa1e30b14c8bfca4f7efa2b4149
          // Paper start - Add setting for proxy online mode status
          return properties.enforceSecureProfile
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index c3ae1e1a8d529f24e3cd096ea0d95c135818a6fd..394720bec87b831fb4e4557e62edba7ede42147b 100644
+index 52e42852a651e4c18561169a33a935a15d507721..b0f2777c1b196aa09ac83d251e596fd22da8128e 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2973,10 +2973,22 @@ public class ServerGamePacketListenerImpl
+@@ -2970,10 +2970,22 @@ public class ServerGamePacketListenerImpl
  
      public void sendPlayerChatMessage(final PlayerChatMessage message, final ChatType.Bound chatType) {
          // CraftBukkit start - SPIGOT-7262: if hidden we have to send as disguised message. Query whether we should send at all (but changing this may not be expected).

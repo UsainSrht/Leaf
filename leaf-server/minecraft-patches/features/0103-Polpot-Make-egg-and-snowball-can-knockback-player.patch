@@ -32,10 +32,10 @@ index f1034165b2f2c0eabc7a3459dbb26f607ca058f6..71fa618863502f9a73f537ab74c7bf91
      @Override
      protected void onHitBlock(net.minecraft.world.phys.BlockHitResult blockHitResult) {
 diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java
-index 1d5449090d0649cb03cf87a0175aebedded20132..f299ff73c8c1f27ffca139f2586a6615ec35b6b1 100644
+index 5bc3f2972f8537006e34a6d80b9213a389e1aeaf..b0da1a42fc31cb28886881b5bc93b63182e95f0d 100644
 --- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java
 +++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java
-@@ -60,7 +60,14 @@ public class ThrownEgg extends ThrowableItemProjectile {
+@@ -61,7 +61,14 @@ public class ThrownEgg extends ThrowableItemProjectile {
      @Override
      protected void onHitEntity(final EntityHitResult hitResult) {
          super.onHitEntity(hitResult);

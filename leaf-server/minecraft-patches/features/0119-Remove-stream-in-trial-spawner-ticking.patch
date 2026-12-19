@@ -5,10 +5,10 @@ Subject: [PATCH] Remove stream in trial spawner ticking
 
 
 diff --git a/net/minecraft/world/level/block/entity/trialspawner/TrialSpawnerState.java b/net/minecraft/world/level/block/entity/trialspawner/TrialSpawnerState.java
-index 545724bc76a88cdbf5e2cee4e78296c085c5ffdb..efe49e2f878bebcffd2bf4fad229a95c5f9eb4d2 100644
+index 8d20a38b9afc21d6a22ed6bef01b7539a612358d..ffc55a49e3bafd90ce0c726f99baea0cb99f9457 100644
 --- a/net/minecraft/world/level/block/entity/trialspawner/TrialSpawnerState.java
 +++ b/net/minecraft/world/level/block/entity/trialspawner/TrialSpawnerState.java
-@@ -176,17 +176,21 @@ public enum TrialSpawnerState implements StringRepresentable {
+@@ -188,17 +188,21 @@ public enum TrialSpawnerState implements StringRepresentable {
      private static Optional<Vec3> calculatePositionToSpawnSpawner(
          final ServerLevel level, final BlockPos trialSpawnerPos, final TrialSpawner trialSpawner, final TrialSpawnerStateData data
      ) {
@@ -41,7 +41,7 @@ index 545724bc76a88cdbf5e2cee4e78296c085c5ffdb..efe49e2f878bebcffd2bf4fad229a95c
          if (nearbyPlayers.isEmpty()) {
              return Optional.empty();
          }
-@@ -209,17 +213,30 @@ public enum TrialSpawnerState implements StringRepresentable {
+@@ -221,17 +225,30 @@ public enum TrialSpawnerState implements StringRepresentable {
      private static @Nullable Entity selectEntityToSpawnItemAbove(
          final List<Player> nearbyPlayers, final Set<UUID> mobIds, final TrialSpawner trialSpawner, final BlockPos spawnerPos, final ServerLevel level
      ) {

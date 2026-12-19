@@ -5,7 +5,7 @@ Subject: [PATCH] Skip item merge checks for full stacks
 
 
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index 6c8f1e716cc1ed7c1fd1552eb7bed16e6ec4743e..de3a986a071db5a006fafc78c4b0696e21426236 100644
+index 8bdbb2593e1556d4a790eb80d4c512c024adaef4..7cd9a048e5ed7d9ad4ef679d781f21ca1e108d29 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
 @@ -257,6 +257,12 @@ public class ItemEntity extends Entity implements TraceableEntity {
@@ -33,7 +33,7 @@ index 6c8f1e716cc1ed7c1fd1552eb7bed16e6ec4743e..de3a986a071db5a006fafc78c4b0696e
                  }
              }
          }
-@@ -283,6 +286,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -287,6 +290,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
      private void tryToMerge(final ItemEntity other) {
          ItemStack thisItemStack = this.getItem();
          ItemStack otherItemStack = other.getItem();

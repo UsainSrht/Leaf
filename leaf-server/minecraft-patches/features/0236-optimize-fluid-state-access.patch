@@ -23,10 +23,10 @@ index 2f547658500312663e132556fa9c27dc37dfa78f..7dae77a003bfb8b3e526ed0761f0e19f
          return !this.dimensionType().hasFixedTime() && this.skyDarken < 4;
      }
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 475ef8659a24bfa138f183a23d88afb2124c5c85..0804ef3d466ca01d89b21aefb055b44df298685d 100644
+index d350582203f95c5d6853a7763435a7fb97c72aeb..737eb1e1c7072cca958f20410dbd218eac74edab 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -341,6 +341,21 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -336,6 +336,21 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          // Leaf end - optimize LevelChunk#getBlockStateFinal
      }
  
